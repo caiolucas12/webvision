@@ -1,0 +1,142 @@
+# WebVision – REST Client
+# json-server: npx json-server db.json
+# Base URL: http://localhost:3000
+
+@baseUrl = http://localhost:3000
+
+###############################################################
+# DISPOSITIVOS
+###############################################################
+
+### Listar todos os dispositivos
+GET {{baseUrl}}/dispositivos
+Content-Type: application/json
+
+###
+
+### Buscar dispositivo por ID
+GET {{baseUrl}}/dispositivos/1
+Content-Type: application/json
+
+###
+
+### Criar dispositivo
+POST {{baseUrl}}/dispositivos
+Content-Type: application/json
+
+{
+  "icone": "PC",
+  "tipo_icone": "desktop",
+  "nome": "Novo PC",
+  "ip": "192.168.1.99",
+  "tipo": "Desktop",
+  "sistema": "Windows 11 Pro",
+  "cpu": 0,
+  "ram": 0,
+  "status": "online"
+}
+
+###
+
+### Atualizar dispositivo (parcial)
+PATCH {{baseUrl}}/dispositivos/1
+Content-Type: application/json
+
+{
+  "cpu": 55.0,
+  "ram": 70.0,
+  "status": "online"
+}
+
+###
+
+### Remover dispositivo
+DELETE {{baseUrl}}/dispositivos/1
+Content-Type: application/json
+
+###############################################################
+# ALERTAS
+###############################################################
+
+### Listar todos os alertas
+GET {{baseUrl}}/alertas
+Content-Type: application/json
+
+###
+
+### Buscar alerta por ID
+GET {{baseUrl}}/alertas/1
+Content-Type: application/json
+
+###
+
+### Criar alerta
+POST {{baseUrl}}/alertas
+Content-Type: application/json
+
+{
+  "severidade": "warning",
+  "severidade_label": "Aviso",
+  "titulo": "Novo alerta",
+  "descricao": "Descrição do evento.",
+  "dispositivo": "Servidor Principal",
+  "horario": "Hoje, 10:00",
+  "ativo": true
+}
+
+###
+
+### Atualizar alerta (parcial)
+PATCH {{baseUrl}}/alertas/1
+Content-Type: application/json
+
+{
+  "ativo": false
+}
+
+###
+
+### Remover alerta
+DELETE {{baseUrl}}/alertas/1
+Content-Type: application/json
+
+###############################################################
+# SISTEMA
+###############################################################
+
+### Obter configurações do sistema
+GET {{baseUrl}}/sistema
+Content-Type: application/json
+
+###
+
+### Atualizar configurações do sistema (parcial)
+PATCH {{baseUrl}}/sistema
+Content-Type: application/json
+
+{
+  "nome": "WebVision Lab",
+  "intervaloAtualizacao": "5 segundos",
+  "limiteCPU": 80,
+  "limiteRAM": 85
+}
+
+###############################################################
+# OUTROS
+###############################################################
+
+### Obter dados do usuário
+GET {{baseUrl}}/usuario
+Content-Type: application/json
+
+###
+
+### Obter KPIs do dashboard
+GET {{baseUrl}}/kpis
+Content-Type: application/json
+
+###
+
+### Obter relatórios de desempenho
+GET {{baseUrl}}/relatorios
+Content-Type: application/json
