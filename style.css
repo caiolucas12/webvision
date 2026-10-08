@@ -478,35 +478,40 @@ table {
 /* --- Charts (CSS placeholders) --- */
 .chart {
     position: relative;
+    width: 100%;
     min-height: 200px;
-    overflow: hidden;
     border-radius: var(--radius-sm);
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.9));
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.75));
+    overflow: hidden;
 }
 
-.chart-grid {
-    position: absolute;
-    inset: 15% 4% 12%;
-    background: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent calc(25% - 1px),
-        rgba(148, 163, 184, 0.12) 25%
-    );
+.chart svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
 }
 
-.chart-line {
-    position: absolute;
-    z-index: 1;
-    inset: 30% 4% 25%;
-    border-top: 2.5px solid var(--blue-light);
-    transform: skewY(-8deg) rotate(-2deg);
-    box-shadow: 0 0 12px rgba(96, 165, 250, 0.5);
+.chart-area {
+    opacity: 0.28;
 }
 
-.chart-blue .chart-line { border-color: var(--blue-light); box-shadow: 0 0 12px rgba(96, 165, 250, 0.5); }
-.chart-green .chart-line { border-color: var(--green); box-shadow: 0 0 12px rgba(34, 197, 94, 0.5); transform: skewY(5deg) rotate(2deg); }
-.chart-purple .chart-line { border-color: var(--purple); box-shadow: 0 0 12px rgba(168, 85, 247, 0.5); transform: skewY(-3deg) rotate(1deg); }
+.chart-stroke {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-gridline {
+    stroke: rgba(148, 163, 184, 0.14);
+    stroke-width: 1;
+}
+
+.chart-dot {
+    stroke: var(--bg-elevated);
+    stroke-width: 2;
+}
 
 /* --- Device Cards --- */
 .device-list {
@@ -1356,5 +1361,220 @@ table {
 
     .topbar-right {
         display: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTES DINÂMICOS (adicionados para o front-end funcional)
+   ========================================================= */
+
+/* --- Botão de perigo --- */
+.btn-danger {
+    background: var(--red);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* --- Ações em tabela / cards --- */
+.table-actions,
+.alert-item-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.alert-item-actions {
+    margin-left: auto;
+}
+
+.btn-icon {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.btn-icon:hover {
+    color: var(--text);
+    border-color: var(--surface);
+    background: rgba(148, 163, 184, 0.08);
+}
+
+.btn-icon--edit:hover {
+    color: var(--blue-light);
+    border-color: var(--blue);
+}
+
+.btn-icon--delete:hover {
+    color: var(--red);
+    border-color: var(--red);
+}
+
+.btn-icon--active:hover {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.btn-icon--mute:hover {
+    color: var(--yellow);
+    border-color: var(--yellow);
+}
+
+/* Célula com medidor + texto (tabela de dispositivos) */
+.cell-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    white-space: nowrap;
+}
+
+/* Alerta resolvido (ativo = false) */
+.alert-item--resolvido {
+    opacity: 0.6;
+}
+
+/* --- Mensagens de estado (vazio / erro / carregando) --- */
+.state-message {
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.state-message--error {
+    color: var(--red);
+}
+
+.state-message--loading {
+    color: var(--blue-light);
+}
+
+/* --- Toasts (notificações) --- */
+.toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    z-index: 1000;
+}
+
+.toast {
+    min-width: 240px;
+    max-width: 340px;
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--blue);
+    color: var(--text);
+    font-size: 0.82rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast--visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast--success {
+    border-left-color: var(--green);
+}
+
+.toast--error {
+    border-left-color: var(--red);
+}
+
+.toast--info {
+    border-left-color: var(--blue);
+}
+
+/* --- Modal --- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 900;
+    animation: fade-in 0.15s ease;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.modal-text {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.modal-form .form-group {
+    margin-bottom: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+}
+
+/* --- Impressão (Exportar PDF em relatórios) --- */
+@media print {
+    .sidebar,
+    .topbar-right,
+    .filters-bar,
+    .reports-grid,
+    .toast-container {
+        display: none !important;
+    }
+
+    .main-wrapper {
+        margin-left: 0;
+    }
+
+    body {
+        background: white;
+        color: black;
     }
 }

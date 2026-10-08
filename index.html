@@ -51,12 +51,6 @@
                         Configurações
                     </a>
                 </li>
-                <li class="sidebar-nav-item">
-                    <a href="request.html" class="sidebar-nav-link">
-                        <span class="nav-icon">&#9998;</span>
-                        Gerenciador
-                    </a>
-                </li>
             </ul>
 
             <div class="sidebar-footer">
@@ -129,10 +123,7 @@
                             <span class="panel-badge">Tempo real</span>
                         </div>
                         <div class="panel-body">
-                            <div class="chart chart-blue">
-                                <div class="chart-line"></div>
-                                <div class="chart-grid"></div>
-                            </div>
+                            <div class="chart chart-blue" id="chart-cpu"></div>
                         </div>
                     </section>
 
@@ -176,62 +167,7 @@
         </div>
     </div>
 
-    <script>
-        async function carregarDados() {
-            const res = await fetch('db.json');
-            const db = await res.json();
-
-            // Usuário
-            document.getElementById('user-iniciais').textContent = db.usuario.iniciais;
-            document.getElementById('user-nome').textContent = db.usuario.nome;
-            document.getElementById('user-papel').textContent = db.usuario.papel;
-
-            // KPIs
-            document.getElementById('badge-dispositivos-online').textContent =
-                `${db.kpis.dispositivosOnline} máquinas ativas`;
-            document.getElementById('kpi-dispositivos').textContent =
-                `${db.kpis.dispositivosOnline} / ${db.kpis.dispositivosTotal}`;
-            document.getElementById('kpi-uptime').textContent = db.kpis.uptimeMedio;
-            document.getElementById('kpi-alertas').textContent = db.kpis.alertasAtivos;
-            document.getElementById('kpi-latencia').textContent = db.kpis.latenciaMedia;
-
-            // Dispositivos (apenas os online, máx. 4 cards)
-            const deviceList = document.getElementById('device-list');
-            const online = db.dispositivos.filter(d => d.status === 'online').slice(0, 4);
-            online.forEach((d, i) => {
-                const selected = i === 0 ? 'selected' : '';
-                const iconeClass = `device-icon ${d.tipo_icone !== 'servidor' ? d.tipo_icone : ''}`.trim();
-                deviceList.innerHTML += `
-                <article class="device-card ${selected}">
-                    <div class="device-heading">
-                        <span class="${iconeClass}">${d.icone}</span>
-                        <div>
-                            <h3>${d.nome}</h3>
-                            <p>${d.ip}</p>
-                        </div>
-                        <span class="status-dot"></span>
-                    </div>
-                    <div class="metric"><span>CPU</span><strong>${d.cpu}%</strong></div>
-                    <div class="meter"><span style="width: ${Math.round(d.cpu)}%;"></span></div>
-                </article>`;
-            });
-
-            // Alertas recentes (máx. 3)
-            const tbody = document.getElementById('alertas-recentes');
-            db.alertas.slice(0, 3).forEach(a => {
-                const horario = a.horario.replace('Hoje, ', '').replace('Ontem, ', '');
-                tbody.innerHTML += `
-                <tr>
-                    <td><span class="severity severity--${a.severidade}">${a.severidade_label}</span></td>
-                    <td>${a.dispositivo}</td>
-                    <td>${a.titulo}</td>
-                    <td>${horario}</td>
-                </tr>`;
-            });
-        }
-
-        carregarDados();
-    </script>
+    <script type="module" src="js/pages/dashboard.js"></script>
 </body>
 
 </html>

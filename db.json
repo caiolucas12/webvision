@@ -19,7 +19,7 @@
   },
   "kpis": {
     "dispositivosOnline": 5,
-    "dispositivosTotal": 5,
+    "dispositivosTotal": 6,
     "uptimeMedio": "99.7%",
     "alertasAtivos": 2,
     "latenciaMedia": "12ms"
@@ -152,6 +152,7 @@
   ],
   "relatorios": [
     {
+      "id": 1,
       "dispositivo": "Servidor Principal",
       "cpuMedia": "32.4%",
       "cpuPico": "78.1%",
@@ -160,6 +161,7 @@
       "alertas": 1
     },
     {
+      "id": 2,
       "dispositivo": "Banco de Dados",
       "cpuMedia": "26.8%",
       "cpuPico": "65.2%",
@@ -168,6 +170,7 @@
       "alertas": 3
     },
     {
+      "id": 3,
       "dispositivo": "PC Laboratório 01",
       "cpuMedia": "35.7%",
       "cpuPico": "89.3%",
@@ -176,6 +179,7 @@
       "alertas": 2
     },
     {
+      "id": 4,
       "dispositivo": "PC Laboratório 02",
       "cpuMedia": "30.2%",
       "cpuPico": "55.8%",
@@ -184,6 +188,7 @@
       "alertas": 0
     },
     {
+      "id": 5,
       "dispositivo": "Notebook Professor",
       "cpuMedia": "15.6%",
       "cpuPico": "42.1%",

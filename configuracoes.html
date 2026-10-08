@@ -51,12 +51,6 @@
                         Configurações
                     </a>
                 </li>
-                <li class="sidebar-nav-item">
-                    <a href="request.html" class="sidebar-nav-link">
-                        <span class="nav-icon">&#9998;</span>
-                        Gerenciador
-                    </a>
-                </li>
             </ul>
 
             <div class="sidebar-footer">
@@ -79,7 +73,7 @@
                     <span class="topbar-subtitle">Ajustes do sistema de monitoramento</span>
                 </div>
                 <div class="topbar-right">
-                    <button class="btn btn-primary">Salvar Alterações</button>
+                    <button type="submit" form="form-configuracoes" id="btn-salvar" class="btn btn-primary">Salvar Alterações</button>
                 </div>
             </header>
 
@@ -107,7 +101,7 @@
                     </aside>
 
                     <!-- Settings Content -->
-                    <div class="settings-content">
+                    <form class="settings-content" id="form-configuracoes">
                         <!-- General Settings -->
                         <section class="settings-section" id="geral">
                             <h2 class="settings-section-title">Configurações Gerais</h2>
@@ -214,57 +208,54 @@
                                 </div>
                             </div>
                         </section>
-                    </div>
+                        <!-- Users Settings -->
+                        <section class="settings-section" id="usuarios">
+                            <h2 class="settings-section-title">Usuários</h2>
+                            <p class="settings-section-desc">Controle de acesso dos operadores do sistema.</p>
+
+                            <div class="settings-form">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Papel</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabela-usuarios">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- Security Settings -->
+                        <section class="settings-section" id="seguranca">
+                            <h2 class="settings-section-title">Segurança</h2>
+                            <p class="settings-section-desc">Políticas de autenticação e sessão.</p>
+
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label class="form-label">Autenticação em dois fatores (2FA)</label>
+                                    <label class="form-toggle">
+                                        <input type="checkbox" id="two-factor">
+                                        <span class="toggle-slider"></span>
+                                        <span class="toggle-label">Ativado</span>
+                                    </label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="session-timeout">Expiração de Sessão (minutos)</label>
+                                    <input type="number" id="session-timeout" class="form-input" value="30">
+                                </div>
+                            </div>
+                        </section>
+                    </form>
                 </div>
             </main>
         </div>
     </div>
 
-    <script>
-        function setSelectValue(selectEl, value) {
-            const opts = selectEl.options;
-            for (let i = 0; i < opts.length; i++) {
-                if (opts[i].text === value || opts[i].value === value) {
-                    selectEl.selectedIndex = i;
-                    break;
-                }
-            }
-        }
-
-        async function carregarDados() {
-            const res = await fetch('db.json');
-            const db = await res.json();
-
-            // Usuário
-            document.getElementById('user-iniciais').textContent = db.usuario.iniciais;
-            document.getElementById('user-nome').textContent = db.usuario.nome;
-            document.getElementById('user-papel').textContent = db.usuario.papel;
-
-            const s = db.sistema;
-
-            // Geral
-            document.getElementById('sys-name').value = s.nome;
-            setSelectValue(document.getElementById('refresh-rate'), s.intervaloAtualizacao);
-            setSelectValue(document.getElementById('timezone'), s.fusoHorario);
-
-            document.querySelectorAll('input[name="theme"]').forEach(radio => {
-                radio.checked = radio.value === s.tema;
-            });
-
-            // Rede
-            document.getElementById('subnet').value = s.subrede;
-            document.getElementById('port').value = s.portaAgente;
-            document.getElementById('timeout').value = s.timeoutConexao;
-
-            // Notificações
-            document.getElementById('email-toggle').checked = s.alertasEmail;
-            document.getElementById('email-dest').value = s.emailDestino;
-            document.getElementById('cpu-threshold').value = s.limiteCPU;
-            document.getElementById('ram-threshold').value = s.limiteRAM;
-        }
-
-        carregarDados();
-    </script>
+    <script type="module" src="js/pages/configuracoes.js"></script>
 </body>
 
 </html>

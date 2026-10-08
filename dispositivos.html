@@ -51,12 +51,6 @@
                         Configurações
                     </a>
                 </li>
-                <li class="sidebar-nav-item">
-                    <a href="request.html" class="sidebar-nav-link">
-                        <span class="nav-icon">&#9998;</span>
-                        Gerenciador
-                    </a>
-                </li>
             </ul>
 
             <div class="sidebar-footer">
@@ -79,7 +73,7 @@
                     <span class="topbar-subtitle">Gerenciamento de equipamentos da rede</span>
                 </div>
                 <div class="topbar-right">
-                    <button class="btn btn-primary">+ Adicionar Dispositivo</button>
+                    <button type="button" id="btn-adicionar" class="btn btn-primary">+ Adicionar Dispositivo</button>
                 </div>
             </header>
 
@@ -87,20 +81,20 @@
                 <!-- Filters -->
                 <section class="filters-bar" aria-label="Filtros">
                     <div class="filter-group">
-                        <input type="text" class="form-input form-input--search" placeholder="Buscar dispositivo...">
+                        <input type="text" id="busca-dispositivo" class="form-input form-input--search"
+                            placeholder="Buscar por nome ou IP...">
                     </div>
                     <div class="filter-group">
-                        <select class="form-select">
-                            <option>Todos os tipos</option>
-                            <option>Servidores</option>
-                            <option>Desktops</option>
-                            <option>Notebooks</option>
+                        <select id="filtro-tipo" class="form-select">
+                            <option value="todos">Todos os tipos</option>
+                            <option value="Servidor">Servidores</option>
+                            <option value="Desktop">Desktops</option>
+                            <option value="Notebook">Notebooks</option>
                         </select>
-                        <select class="form-select">
-                            <option>Todos os status</option>
-                            <option>Online</option>
-                            <option>Offline</option>
-                            <option>Manutenção</option>
+                        <select id="filtro-status" class="form-select">
+                            <option value="todos">Todos os status</option>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
                         </select>
                     </div>
                 </section>
@@ -118,6 +112,7 @@
                                     <th>CPU</th>
                                     <th>RAM</th>
                                     <th>Status</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="tabela-dispositivos">
@@ -130,56 +125,7 @@
         </div>
     </div>
 
-    <script>
-        async function carregarDados() {
-            const res = await fetch('db.json');
-            const db = await res.json();
-
-            // Usuário
-            document.getElementById('user-iniciais').textContent = db.usuario.iniciais;
-            document.getElementById('user-nome').textContent = db.usuario.nome;
-            document.getElementById('user-papel').textContent = db.usuario.papel;
-
-            // Tabela de dispositivos
-            const tbody = document.getElementById('tabela-dispositivos');
-            db.dispositivos.forEach(d => {
-                const isOffline = d.status === 'offline';
-                const iconeClass = ['device-icon', d.tipo_icone !== 'servidor' ? d.tipo_icone : '']
-                    .filter(Boolean).join(' ');
-
-                const cpuCell = isOffline
-                    ? `<span class="small text-secondary">—</span>`
-                    : `<div class="inline-meter"><span style="width: ${Math.round(d.cpu)}%;"></span></div>
-                       <span class="small">${d.cpu}%</span>`;
-
-                const ramCell = isOffline
-                    ? `<span class="small text-secondary">—</span>`
-                    : `<div class="inline-meter inline-meter--green"><span style="width: ${Math.round(d.ram)}%;"></span></div>
-                       <span class="small">${d.ram}%</span>`;
-
-                const statusLabel = d.status === 'online' ? 'Online' : 'Offline';
-                const statusClass = d.status === 'online'
-                    ? 'status-pill status-pill--online'
-                    : 'status-pill status-pill--offline';
-
-                tbody.innerHTML += `
-                <tr${isOffline ? ' class="row-offline"' : ''}>
-                    <td class="td-device">
-                        <span class="${iconeClass}">${d.icone}</span>
-                        <strong>${d.nome}</strong>
-                    </td>
-                    <td class="font-monospace">${d.ip}</td>
-                    <td>${d.tipo}</td>
-                    <td>${d.sistema}</td>
-                    <td>${cpuCell}</td>
-                    <td>${ramCell}</td>
-                    <td><span class="${statusClass}">${statusLabel}</span></td>
-                </tr>`;
-            });
-        }
-
-        carregarDados();
-    </script>
+    <script type="module" src="js/pages/dispositivos.js"></script>
 </body>
 
 </html>

@@ -51,12 +51,6 @@
                         Configurações
                     </a>
                 </li>
-                <li class="sidebar-nav-item">
-                    <a href="request.html" class="sidebar-nav-link">
-                        <span class="nav-icon">&#9998;</span>
-                        Gerenciador
-                    </a>
-                </li>
             </ul>
 
             <div class="sidebar-footer">
@@ -79,7 +73,7 @@
                     <span class="topbar-subtitle">Histórico e análise de desempenho</span>
                 </div>
                 <div class="topbar-right">
-                    <button class="btn btn-outline">Exportar PDF</button>
+                    <button type="button" id="btn-exportar" class="btn btn-outline" onclick="window.print()">Exportar PDF</button>
                 </div>
             </header>
 
@@ -96,7 +90,7 @@
                     </div>
                     <div class="filter-group">
                         <select id="filtro-dispositivo" class="form-select">
-                            <option>Todos os dispositivos</option>
+                            <option value="todos">Todos os dispositivos</option>
                             <!-- preenchido via JS -->
                         </select>
                     </div>
@@ -110,10 +104,7 @@
                             <span class="panel-badge">7 dias</span>
                         </div>
                         <div class="panel-body">
-                            <div class="chart chart-blue">
-                                <div class="chart-line"></div>
-                                <div class="chart-grid"></div>
-                            </div>
+                            <div class="chart chart-blue" id="chart-rel-cpu"></div>
                         </div>
                     </section>
 
@@ -123,10 +114,7 @@
                             <span class="panel-badge">7 dias</span>
                         </div>
                         <div class="panel-body">
-                            <div class="chart chart-green">
-                                <div class="chart-line"></div>
-                                <div class="chart-grid"></div>
-                            </div>
+                            <div class="chart chart-green" id="chart-rel-ram"></div>
                         </div>
                     </section>
 
@@ -136,10 +124,7 @@
                             <span class="panel-badge">7 dias</span>
                         </div>
                         <div class="panel-body">
-                            <div class="chart chart-purple">
-                                <div class="chart-line"></div>
-                                <div class="chart-grid"></div>
-                            </div>
+                            <div class="chart chart-purple" id="chart-rel-rede"></div>
                         </div>
                     </section>
 
@@ -149,10 +134,7 @@
                             <span class="panel-badge">7 dias</span>
                         </div>
                         <div class="panel-body">
-                            <div class="chart chart-green">
-                                <div class="chart-line" style="top: 10%;"></div>
-                                <div class="chart-grid"></div>
-                            </div>
+                            <div class="chart chart-green" id="chart-rel-uptime"></div>
                         </div>
                     </section>
                 </div>
@@ -184,41 +166,7 @@
         </div>
     </div>
 
-    <script>
-        async function carregarDados() {
-            const res = await fetch('db.json');
-            const db = await res.json();
-
-            // Usuário
-            document.getElementById('user-iniciais').textContent = db.usuario.iniciais;
-            document.getElementById('user-nome').textContent = db.usuario.nome;
-            document.getElementById('user-papel').textContent = db.usuario.papel;
-
-            // Filtro de dispositivos
-            const filtro = document.getElementById('filtro-dispositivo');
-            db.relatorios.forEach(r => {
-                const opt = document.createElement('option');
-                opt.textContent = r.dispositivo;
-                filtro.appendChild(opt);
-            });
-
-            // Tabela de resumo
-            const tbody = document.getElementById('tabela-relatorio');
-            db.relatorios.forEach(r => {
-                tbody.innerHTML += `
-                <tr>
-                    <td><strong>${r.dispositivo}</strong></td>
-                    <td>${r.cpuMedia}</td>
-                    <td>${r.cpuPico}</td>
-                    <td>${r.ramMedia}</td>
-                    <td>${r.uptime}</td>
-                    <td>${r.alertas}</td>
-                </tr>`;
-            });
-        }
-
-        carregarDados();
-    </script>
+    <script type="module" src="js/pages/relatorios.js"></script>
 </body>
 
 </html>

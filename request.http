@@ -115,8 +115,26 @@ PATCH {{baseUrl}}/sistema
 Content-Type: application/json
 
 {
+  "limiteCPU": 80,
+  "limiteRAM": 85
+}
+
+###
+
+### Substituir configurações do sistema (completo) — usado pela tela de Configurações
+PUT {{baseUrl}}/sistema
+Content-Type: application/json
+
+{
   "nome": "WebVision Lab",
   "intervaloAtualizacao": "5 segundos",
+  "fusoHorario": "América/São Paulo (UTC-3)",
+  "tema": "Escuro",
+  "subrede": "192.168.1.0/24",
+  "portaAgente": 8089,
+  "timeoutConexao": 5000,
+  "alertasEmail": true,
+  "emailDestino": "admin@escola.edu.br",
   "limiteCPU": 80,
   "limiteRAM": 85
 }

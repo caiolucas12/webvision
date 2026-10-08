@@ -51,12 +51,6 @@
                         Configurações
                     </a>
                 </li>
-                <li class="sidebar-nav-item">
-                    <a href="request.html" class="sidebar-nav-link">
-                        <span class="nav-icon">&#9998;</span>
-                        Gerenciador
-                    </a>
-                </li>
             </ul>
 
             <div class="sidebar-footer">
@@ -115,17 +109,18 @@
                 <!-- Filters -->
                 <section class="filters-bar" aria-label="Filtros de alertas">
                     <div class="filter-group">
-                        <input type="text" class="form-input form-input--search" placeholder="Buscar alerta...">
+                        <input type="text" id="busca-alerta" class="form-input form-input--search"
+                            placeholder="Buscar alerta...">
                     </div>
                     <div class="filter-group">
-                        <select class="form-select">
-                            <option>Todas as severidades</option>
-                            <option>Crítico</option>
-                            <option>Aviso</option>
-                            <option>Informativo</option>
+                        <select id="filtro-severidade" class="form-select">
+                            <option value="todas">Todas as severidades</option>
+                            <option value="critical">Crítico</option>
+                            <option value="warning">Aviso</option>
+                            <option value="info">Informativo</option>
                         </select>
                         <select id="filtro-dispositivo" class="form-select">
-                            <option>Todos os dispositivos</option>
+                            <option value="todos">Todos os dispositivos</option>
                             <!-- preenchido via JS -->
                         </select>
                     </div>
@@ -143,66 +138,7 @@
         </div>
     </div>
 
-    <script>
-        const ICONE_SEVERIDADE = {
-            critical: '!',
-            warning: '&#9888;',
-            info: 'i'
-        };
-
-        async function carregarDados() {
-            const res = await fetch('db.json');
-            const db = await res.json();
-
-            // Usuário
-            document.getElementById('user-iniciais').textContent = db.usuario.iniciais;
-            document.getElementById('user-nome').textContent = db.usuario.nome;
-            document.getElementById('user-papel').textContent = db.usuario.papel;
-
-            // Contadores
-            const ativos = db.alertas.filter(a => a.ativo).length;
-            document.getElementById('badge-alertas-ativos').textContent =
-                `${ativos} alerta${ativos !== 1 ? 's' : ''} ativo${ativos !== 1 ? 's' : ''}`;
-
-            document.getElementById('contador-critico').textContent =
-                db.alertas.filter(a => a.severidade === 'critical').length;
-            document.getElementById('contador-warning').textContent =
-                db.alertas.filter(a => a.severidade === 'warning').length;
-            document.getElementById('contador-info').textContent =
-                db.alertas.filter(a => a.severidade === 'info').length;
-
-            // Filtro de dispositivos
-            const filtroDisp = document.getElementById('filtro-dispositivo');
-            const dispositivos = [...new Set(db.alertas.map(a => a.dispositivo))];
-            dispositivos.forEach(nome => {
-                const opt = document.createElement('option');
-                opt.textContent = nome;
-                filtroDisp.appendChild(opt);
-            });
-
-            // Lista de alertas
-            const alertList = document.getElementById('alert-list');
-            db.alertas.forEach(a => {
-                alertList.innerHTML += `
-                <article class="alert-item alert-item--${a.severidade}">
-                    <div class="alert-item-icon">${ICONE_SEVERIDADE[a.severidade]}</div>
-                    <div class="alert-item-body">
-                        <div class="alert-item-header">
-                            <h3 class="alert-item-title">${a.titulo}</h3>
-                            <time class="alert-item-time">${a.horario}</time>
-                        </div>
-                        <p class="alert-item-desc">${a.descricao}</p>
-                        <div class="alert-item-meta">
-                            <span class="alert-item-device">${a.dispositivo}</span>
-                            <span class="severity severity--${a.severidade}">${a.severidade_label}</span>
-                        </div>
-                    </div>
-                </article>`;
-            });
-        }
-
-        carregarDados();
-    </script>
+    <script type="module" src="js/pages/alertas.js"></script>
 </body>
 
 </html>
