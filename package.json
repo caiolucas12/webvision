@@ -3,11 +3,33 @@
   "version": "1.0.0",
   "description": "WebVision - Sistema de Monitoramento de Rede",
   "scripts": {
-    "api": "json-server --watch db.json --port 3000",
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "api": "node backend/server.js",
+    "api:json": "json-server --watch db.json --port 3001",
     "web": "npx http-server -p 5500 -c-1 .",
-    "dev": "npm run api"
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
+    "test": "node --test tests/"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "json-server": "0.17.4"
+    "fast-check": "^3.23.0",
+    "json-server": "0.17.4",
+    "prisma": "^6.0.0",
+    "supertest": "^7.0.0"
   }
 }

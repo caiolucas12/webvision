@@ -1,1 +1,5 @@
 node_modules/
+.kiro/
+.env
+*.db
+*.db-journal
