@@ -1,0 +1,87 @@
+// Schema do banco do WebVision (Prisma + SQLite).
+//
+// SQLite não possui enums nativos no Prisma, então os campos abaixo são String
+// com valores controlados pela validação da API (Zod):
+//   Usuario.papel         -> "ADMIN" | "USER"
+//   Alerta.severidade     -> "critical" | "warning" | "info"
+//   Dispositivo.status    -> "online" | "offline"
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  papel     String   @default("USER") // valores válidos: "ADMIN" | "USER"
+  createdAt DateTime @default(now())
+
+  alertas Alerta[] @relation("AlertaCriadoPor")
+}
+
+model Dispositivo {
+  id        Int     @id @default(autoincrement())
+  nome      String
+  ip        String
+  tipo      String
+  sistema   String
+  cpu       Float?
+  ram       Float?
+  status    String  @default("online") // valores válidos: "online" | "offline"
+  icone     String
+  tipoIcone String  @map("tipo_icone")
+
+  alertas  Alerta[]
+  leituras Leitura[]
+}
+
+model Alerta {
+  id         Int      @id @default(autoincrement())
+  severidade String // valores válidos: "critical" | "warning" | "info"
+  titulo     String
+  descricao  String
+  ativo      Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  dispositivoId Int?
+  dispositivo   Dispositivo? @relation(fields: [dispositivoId], references: [id], onDelete: SetNull)
+
+  criadoPorId Int?
+  criadoPor   Usuario? @relation("AlertaCriadoPor", fields: [criadoPorId], references: [id], onDelete: SetNull)
+}
+
+model Leitura {
+  id            Int      @id @default(autoincrement())
+  cpu           Float
+  ram           Float
+  latenciaMs    Float
+  uptimePercent Float
+  coletadoEm    DateTime
+
+  dispositivoId Int
+  dispositivo   Dispositivo @relation(fields: [dispositivoId], references: [id], onDelete: Cascade)
+
+  @@index([dispositivoId, coletadoEm])
+}
+
+model ConfiguracaoSistema {
+  id                   Int     @id @default(autoincrement())
+  nome                 String
+  intervaloAtualizacao String
+  fusoHorario          String
+  tema                 String
+  subrede              String
+  portaAgente          Int
+  timeoutConexao       Int
+  alertasEmail         Boolean
+  emailDestino         String
+  limiteCPU            Int
+  limiteRAM            Int
+}
