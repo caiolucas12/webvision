@@ -1,9 +1,9 @@
 // dashboard.js — lógica da página index.html (ESM)
-import { listar, obter } from "../api.js";
+import { listar, obter, normalizarDispositivo, normalizarAlerta, normalizarKpis, extrairSerie } from "../api.js";
 import { RESOURCES } from "../config.js";
 import { el, limpar, linha, estado , ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
-import { desenharGrafico, serieDemo } from "../chart.js";
+import { desenharGrafico } from "../chart.js";
 
 /** Monta um card de dispositivo (coluna lateral do dashboard). */
 function cardDispositivo(d, selecionado) {
@@ -42,7 +42,7 @@ function cardDispositivo(d, selecionado) {
 async function renderDispositivos() {
   const container = document.getElementById("device-list");
   try {
-    const dispositivos = await listar(RESOURCES.dispositivos);
+    const dispositivos = (await listar(RESOURCES.dispositivos)).map(normalizarDispositivo);
     const online = dispositivos.filter((d) => d.status === "online").slice(0, 4);
     limpar(container);
     if (online.length === 0) {
@@ -57,7 +57,7 @@ async function renderDispositivos() {
 
 async function renderKpis() {
   try {
-    const kpis = await obter(RESOURCES.kpis);
+    const kpis = normalizarKpis(await obter(RESOURCES.kpis));
     document.getElementById("badge-dispositivos-online").textContent =
       `${kpis.dispositivosOnline} máquinas ativas`;
     document.getElementById("kpi-dispositivos").textContent =
@@ -74,7 +74,7 @@ async function renderKpis() {
 async function renderAlertas() {
   const tbody = document.getElementById("alertas-recentes");
   try {
-    const alertas = await listar(RESOURCES.alertas);
+    const alertas = (await listar(RESOURCES.alertas)).map(normalizarAlerta);
     limpar(tbody);
     alertas.slice(0, 3).forEach((a) => {
       const horario = a.horario.replace("Hoje, ", "").replace("Ontem, ", "");
@@ -92,12 +92,24 @@ async function renderAlertas() {
   }
 }
 
-function renderGrafico() {
-  desenharGrafico(document.getElementById("chart-cpu"), serieDemo(3, 12, 42, 36), "blue");
+/** Gráfico de CPU com a série calculada pelo servidor a partir das leituras persistidas. */
+async function renderGrafico() {
+  const container = document.getElementById("chart-cpu");
+  try {
+    const series = await obter(RESOURCES.relatoriosSeries);
+    const cpu = extrairSerie(series, "cpu");
+    if (cpu.length < 2) {
+      estado(container, "Ainda não há leituras suficientes para exibir o gráfico.", "info");
+      return;
+    }
+    desenharGrafico(container, cpu, "blue");
+  } catch (erro) {
+    estado(container, erro.message, "error");
+  }
 }
 
 function iniciar() {
-  iniciarLayout();
+  if (!iniciarLayout()) return;
   renderKpis();
   renderDispositivos();
   renderAlertas();

@@ -1,6 +1,6 @@
 // dispositivos.js — página dispositivos.html (ESM)
 // CRUD completo: GET (listar), POST (adicionar), PATCH (editar), DELETE (remover).
-import { listar, criar, atualizar, remover } from "../api.js";
+import { listar, criar, atualizar, remover, normalizarDispositivo } from "../api.js";
 import { RESOURCES } from "../config.js";
 import { el, limpar, ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
@@ -121,7 +121,7 @@ async function carregar() {
   // (isso removeria o <thead> e o próprio <tbody> da tabela).
   linhaMensagem("Carregando dispositivos...", "text-center text-secondary");
   try {
-    dispositivos = await listar(RESOURCES.dispositivos);
+    dispositivos = (await listar(RESOURCES.dispositivos)).map(normalizarDispositivo);
     aplicarFiltros();
   } catch (erro) {
     linhaMensagem(erro.message, "text-center state-message--error");
@@ -160,7 +160,7 @@ function coletarFormulario() {
   }
   const tipo = document.getElementById("f-tipo").value;
   const status = document.getElementById("f-status").value;
-  const [icone, tipo_icone] = ICONE_POR_TIPO[tipo] || ["PC", "desktop"];
+  const [icone, tipoIcone] = ICONE_POR_TIPO[tipo] || ["PC", "desktop"];
   const cpuRaw = parseFloat(document.getElementById("f-cpu").value);
   const ramRaw = parseFloat(document.getElementById("f-ram").value);
 
@@ -171,7 +171,7 @@ function coletarFormulario() {
     sistema: document.getElementById("f-sistema").value.trim() || "—",
     status,
     icone,
-    tipo_icone,
+    tipoIcone, // campo do schema.prisma (coluna tipo_icone)
     cpu: status === "offline" ? null : (Number.isFinite(cpuRaw) ? cpuRaw : 0),
     ram: status === "offline" ? null : (Number.isFinite(ramRaw) ? ramRaw : 0),
   };
@@ -225,7 +225,7 @@ async function excluirDispositivo(d) {
 
 /* ---- Inicialização e ligação de eventos ---- */
 function iniciar() {
-  iniciarLayout();
+  if (!iniciarLayout()) return;
 
   refs.tbody = document.getElementById("tabela-dispositivos");
   refs.busca = document.getElementById("busca-dispositivo");

@@ -1,6 +1,6 @@
 // alertas.js — página alertas.html (ESM)
 // GET (listar), PATCH (alternar "ativo"), DELETE (remover). Filtros com eventos.
-import { listar, atualizar, remover } from "../api.js";
+import { listar, atualizar, remover, normalizarAlerta } from "../api.js";
 import { RESOURCES } from "../config.js";
 import { el, limpar, estado , ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
@@ -98,7 +98,7 @@ function renderLista(lista) {
 async function carregar() {
   estado(refs.lista, "Carregando alertas...", "loading");
   try {
-    alertas = await listar(RESOURCES.alertas);
+    alertas = (await listar(RESOURCES.alertas)).map(normalizarAlerta);
     atualizarContadores();
     preencherFiltroDispositivos();
     aplicarFiltros();
@@ -131,7 +131,7 @@ async function excluirAlerta(a) {
 }
 
 function iniciar() {
-  iniciarLayout();
+  if (!iniciarLayout()) return;
 
   refs.lista = document.getElementById("alert-list");
   refs.badge = document.getElementById("badge-alertas-ativos");

@@ -1,16 +1,25 @@
 // login.js — página login.html (ESM)
-// Formulário com preventDefault, validação de campos e redirecionamento.
+// Login real: POST /api/auth/login, guarda o JWT na sessão e redireciona.
 import { toast } from "../ui.js";
 import { ready } from "../dom.js";
+import { login, estaAutenticado } from "../api.js";
+import { PAGES } from "../config.js";
 
 function iniciar() {
+  // Já autenticado: não precisa ver a tela de login.
+  if (estaAutenticado()) {
+    window.location.replace(PAGES.home);
+    return;
+  }
+
   const form = document.getElementById("login-form");
   const email = document.getElementById("email");
   const senha = document.getElementById("password");
+  const botao = form ? form.querySelector('button[type="submit"]') : null;
 
   if (!form) return;
 
-  form.addEventListener("submit", (evento) => {
+  form.addEventListener("submit", async (evento) => {
     evento.preventDefault(); // impede o envio padrão / navegação por querystring
 
     const valorEmail = email.value.trim();
@@ -21,23 +30,25 @@ function iniciar() {
       email.focus();
       return;
     }
-    if (valorSenha.length < 4) {
-      toast("A senha deve ter ao menos 4 caracteres.", "error");
+    if (!valorSenha) {
+      toast("Informe a senha.", "error");
       senha.focus();
       return;
     }
 
-    // Modo demonstração: qualquer credencial válida autentica.
+    botao.disabled = true;
+    botao.textContent = "Entrando...";
     try {
-      sessionStorage.setItem("webvision:autenticado", "true");
-    } catch (_) {
-      /* ignore */
+      await login(valorEmail, valorSenha);
+      toast("Login efetuado. Redirecionando...", "success");
+      setTimeout(() => {
+        window.location.href = PAGES.home;
+      }, 600);
+    } catch (erro) {
+      toast(erro.message, "error");
+      botao.disabled = false;
+      botao.textContent = "Entrar";
     }
-
-    toast("Login efetuado. Redirecionando...", "success");
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 600);
   });
 }
 
