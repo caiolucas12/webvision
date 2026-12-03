@@ -1,10 +1,11 @@
 // configuracoes.js — página configuracoes.html (ESM)
 // GET (obter sistema) e PUT (salvar todas as configurações) via submit do formulário.
-import { obter, atualizarObjeto, substituirObjeto } from "../api.js";
+import { obter, atualizarObjeto, substituirObjeto, usuarioAtual } from "../api.js";
 import { RESOURCES } from "../config.js";
 import { el, limpar, ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
 import { toast } from "../ui.js";
+import { rotuloPapel } from "../layout.js";
 
 const refs = {};
 
@@ -115,18 +116,18 @@ function ligarMenu() {
   });
 }
 
-/** Preenche a tabela de usuários (seção Usuários) a partir do recurso /usuario. */
+/** Preenche a tabela de usuários (seção Usuários) com o usuário autenticado (GET /auth/me). */
 async function carregarUsuarios() {
   const tbody = document.getElementById("tabela-usuarios");
   if (!tbody) return;
   try {
-    const usuario = await obter(RESOURCES.usuario);
+    const usuario = await usuarioAtual();
     const lista = Array.isArray(usuario) ? usuario : [usuario];
     limpar(tbody);
     lista.forEach((u) => {
       const tr = el("tr");
       tr.appendChild(el("td", { children: [el("strong", { text: u.nome })] }));
-      tr.appendChild(el("td", { text: u.papel }));
+      tr.appendChild(el("td", { text: rotuloPapel(u.papel) }));
       tr.appendChild(el("td", { children: [el("span", { class: ["status-pill", "status-pill--online"], text: "Ativo" })] }));
       tbody.appendChild(tr);
     });
@@ -135,7 +136,7 @@ async function carregarUsuarios() {
   }
 }
 function iniciar() {
-  iniciarLayout();
+  if (!iniciarLayout()) return;
 
   refs.form = document.getElementById("form-configuracoes");
   refs.btnSalvar = document.getElementById("btn-salvar");

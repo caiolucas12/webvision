@@ -1,14 +1,17 @@
 // relatorios.js — página relatorios.html (ESM)
 // GET (listar relatórios). Eventos: abas de período e filtro por dispositivo.
-import { listar } from "../api.js";
+import { listar, obter, normalizarRelatorio, extrairSerie } from "../api.js";
 import { RESOURCES } from "../config.js";
-import { el, limpar, linha , ready } from "../dom.js";
+import { el, limpar, linha, estado, ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
-import { desenharGrafico, serieDemo } from "../chart.js";
+import { desenharGrafico } from "../chart.js";
 
 let relatorios = [];
 const refs = {};
 let periodoAtivo = "7 dias";
+
+// Valor enviado à API (?periodo=) para cada aba. A API (Integrante 2) deve aceitar estes valores.
+const PERIODO_API = { "24h": "24h", "7 dias": "7d", "30 dias": "30d", "90 dias": "90d" };
 
 function preencherFiltro() {
   const select = refs.filtro;
@@ -50,18 +53,21 @@ function ligarAbasPeriodo() {
       aba.classList.add("active");
       periodoAtivo = aba.textContent.trim();
       atualizarBadgesPeriodo();
+      carregar(); // recarrega tabela e gráficos para o novo período
     });
   });
 }
 
 async function carregar() {
+  renderGraficos();
   const td = el("td", { class: "text-center text-secondary", text: "Carregando relatórios..." });
   td.setAttribute("colspan", "6");
   limpar(refs.tbody);
   refs.tbody.appendChild(el("tr", { children: [td] }));
 
+  const consulta = `?periodo=${PERIODO_API[periodoAtivo] || "7d"}`;
   try {
-    relatorios = await listar(RESOURCES.relatorios);
+    relatorios = (await listar(RESOURCES.relatorios + consulta)).map(normalizarRelatorio);
     preencherFiltro();
     aplicarFiltro();
   } catch (erro) {
@@ -72,15 +78,34 @@ async function carregar() {
   }
 }
 
-function renderGraficos() {
-  desenharGrafico(document.getElementById("chart-rel-cpu"), serieDemo(1, 12, 32, 30), "blue");
-  desenharGrafico(document.getElementById("chart-rel-ram"), serieDemo(2, 12, 50, 24), "green");
-  desenharGrafico(document.getElementById("chart-rel-rede"), serieDemo(5, 12, 45, 40), "purple");
-  desenharGrafico(document.getElementById("chart-rel-uptime"), serieDemo(8, 12, 90, 10), "green");
+// [id do container, chave da série em /relatorios/series, cor]
+const GRAFICOS = [
+  ["chart-rel-cpu", "cpu", "blue"],
+  ["chart-rel-ram", "ram", "green"],
+  ["chart-rel-rede", "latencia", "purple"],
+  ["chart-rel-uptime", "uptime", "green"],
+];
+
+/** Gráficos alimentados por GET /relatorios/series (calculado a partir das leituras). */
+async function renderGraficos() {
+  let series = null;
+  let falha = null;
+  try {
+    series = await obter(`${RESOURCES.relatoriosSeries}?periodo=${PERIODO_API[periodoAtivo] || "7d"}`);
+  } catch (erro) {
+    falha = erro;
+  }
+  GRAFICOS.forEach(([id, chave, cor]) => {
+    const container = document.getElementById(id);
+    if (falha) return estado(container, falha.message, "error");
+    const valores = extrairSerie(series, chave);
+    if (valores.length < 2) return estado(container, "Sem leituras suficientes no período.", "info");
+    desenharGrafico(container, valores, cor);
+  });
 }
 
 function iniciar() {
-  iniciarLayout();
+  if (!iniciarLayout()) return;
 
   refs.tbody = document.getElementById("tabela-relatorio");
   refs.filtro = document.getElementById("filtro-dispositivo");
@@ -89,7 +114,6 @@ function iniciar() {
   refs.filtro.addEventListener("change", aplicarFiltro);
   ligarAbasPeriodo();
 
-  renderGraficos();
   carregar();
 }
 
