@@ -1,0 +1,11 @@
+'use strict';
+const router = require('express').Router();
+const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
+const { validate, asyncHandler: run } = require('../middlewares/validate.middleware');
+const schema = require('../validators/configuracoes.validator');
+const c = require('../controllers/configuracoes.controller');
+router.use(requireAuth, requireRole('ADMIN', 'USER'));
+router.get('/', run(c.obter));
+router.put('/', requireRole('ADMIN'), validate({ body: schema.completa }), run(c.atualizar));
+router.patch('/', requireRole('ADMIN'), validate({ body: schema.parcial }), run(c.atualizar));
+module.exports = router;

@@ -1,0 +1,11 @@
+'use strict';
+const router = require('express').Router();
+const { z } = require('zod');
+const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
+const { validate, asyncHandler: run } = require('../middlewares/validate.middleware');
+const c = require('../controllers/relatorios.controller');
+const query = z.object({ periodo: z.enum(['24h','7d','30d','90d']).default('7d') }).strict();
+router.get('/relatorios', requireAuth, requireRole('ADMIN','USER'), validate({ query }), run(c.listar));
+router.get('/relatorios/series', requireAuth, requireRole('ADMIN','USER'), validate({ query }), run(c.listarSeries));
+router.get('/kpis', requireAuth, requireRole('ADMIN','USER'), run(c.kpis));
+module.exports = router;

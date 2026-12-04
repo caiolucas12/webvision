@@ -1,9 +1,7 @@
-const express = require('express');
-
-const router = express.Router();
-
-// TODO: roteador provisório. Responsável: integrante da API de recursos
-// (dispositivos, alertas, relatórios, kpis e sistema).
-// Substituir o conteúdo deste arquivo sem alterar backend/app.js.
-
+'use strict';
+const router = require('express').Router();
+router.use('/dispositivos', require('./dispositivos.routes'));
+router.use('/alertas', require('./alertas.routes'));
+router.use(require('./relatorios.routes'));
+router.use('/sistema', require('./configuracoes.routes'));
 module.exports = router;
