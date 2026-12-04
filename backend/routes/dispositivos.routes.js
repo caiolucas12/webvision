@@ -1,0 +1,15 @@
+'use strict';
+const router = require('express').Router();
+const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
+const { validate, asyncHandler: run } = require('../middlewares/validate.middleware');
+const schema = require('../validators/dispositivos.validator');
+const c = require('../controllers/dispositivos.controller');
+router.use(requireAuth, requireRole('ADMIN', 'USER'));
+router.get('/', run(c.listar));
+router.post('/', requireRole('ADMIN'), validate({ body: schema.criar }), run(c.criar));
+router.get('/:id', validate({ params: schema.params }), run(c.buscar));
+router.patch('/:id', requireRole('ADMIN'), validate({ params: schema.params, body: schema.atualizar }), run(c.atualizar));
+router.delete('/:id', requireRole('ADMIN'), validate({ params: schema.params }), run(c.remover));
+router.get('/:id/leituras', validate({ params: schema.params }), run(c.historico));
+router.post('/:id/leituras', requireRole('ADMIN'), validate({ params: schema.params, body: schema.leitura }), run(c.registrarLeitura));
+module.exports = router;
