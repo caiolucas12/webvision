@@ -1,160 +1,99 @@
-# WebVision – REST Client
-# json-server: npx json-server db.json
-# Base URL: http://localhost:3000
+# WebVision — REST Client (Express, porta 3000)
+# Faça login com uma conta ADMIN do ambiente local e copie data.token para @token.
+# Não grave credenciais ou tokens reais no Git.
+@baseUrl = http://localhost:3000/api
+@token = COLE_TOKEN_LOCAL_AQUI
+@dispositivoId = 1
+@alertaId = 1
 
-@baseUrl = http://localhost:3000
+### Saúde pública
+GET {{baseUrl}}/health
 
-###############################################################
-# DISPOSITIVOS
-###############################################################
-
-### Listar todos os dispositivos
+### Listar dispositivos
 GET {{baseUrl}}/dispositivos
-Content-Type: application/json
+Authorization: Bearer {{token}}
 
-###
-
-### Buscar dispositivo por ID
-GET {{baseUrl}}/dispositivos/1
-Content-Type: application/json
-
-###
-
-### Criar dispositivo
+### Criar dispositivo (ADMIN)
 POST {{baseUrl}}/dispositivos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "icone": "PC",
-  "tipo_icone": "desktop",
-  "nome": "Novo PC",
-  "ip": "192.168.1.99",
-  "tipo": "Desktop",
-  "sistema": "Windows 11 Pro",
-  "cpu": 0,
-  "ram": 0,
-  "status": "online"
-}
+{"nome":"PC teste","ip":"192.168.1.99","tipo":"Desktop","sistema":"Linux","tipoIcone":"desktop"}
 
-###
+### Consultar dispositivo
+GET {{baseUrl}}/dispositivos/{{dispositivoId}}
+Authorization: Bearer {{token}}
 
-### Atualizar dispositivo (parcial)
-PATCH {{baseUrl}}/dispositivos/1
+### Atualizar dispositivo
+PATCH {{baseUrl}}/dispositivos/{{dispositivoId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "cpu": 55.0,
-  "ram": 70.0,
-  "status": "online"
-}
+{"cpu":55,"ram":70}
 
-###
-
-### Remover dispositivo
-DELETE {{baseUrl}}/dispositivos/1
+### Registrar leitura
+POST {{baseUrl}}/dispositivos/{{dispositivoId}}/leituras
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-###############################################################
-# ALERTAS
-###############################################################
+{"cpu":55,"ram":70,"latenciaMs":12,"uptimePercent":99.8}
 
-### Listar todos os alertas
-GET {{baseUrl}}/alertas
-Content-Type: application/json
+### Histórico
+GET {{baseUrl}}/dispositivos/{{dispositivoId}}/leituras
+Authorization: Bearer {{token}}
 
-###
-
-### Buscar alerta por ID
-GET {{baseUrl}}/alertas/1
-Content-Type: application/json
-
-###
+### Alertas filtrados
+GET {{baseUrl}}/alertas?severidade=warning&ativo=true
+Authorization: Bearer {{token}}
 
 ### Criar alerta
 POST {{baseUrl}}/alertas
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "severidade": "warning",
-  "severidade_label": "Aviso",
-  "titulo": "Novo alerta",
-  "descricao": "Descrição do evento.",
-  "dispositivo": "Servidor Principal",
-  "horario": "Hoje, 10:00",
-  "ativo": true
-}
+{"severidade":"warning","titulo":"Alerta teste","descricao":"Uso elevado de RAM","dispositivoId":{{dispositivoId}}}
 
-###
-
-### Atualizar alerta (parcial)
-PATCH {{baseUrl}}/alertas/1
+### Resolver alerta
+PATCH {{baseUrl}}/alertas/{{alertaId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{
-  "ativo": false
-}
+{"ativo":false}
 
-###
+### Relatórios (24h, 7d, 30d, 90d)
+GET {{baseUrl}}/relatorios?periodo=7d
+Authorization: Bearer {{token}}
 
-### Remover alerta
-DELETE {{baseUrl}}/alertas/1
-Content-Type: application/json
+### Séries
+GET {{baseUrl}}/relatorios/series?periodo=24h
+Authorization: Bearer {{token}}
 
-###############################################################
-# SISTEMA
-###############################################################
-
-### Obter configurações do sistema
-GET {{baseUrl}}/sistema
-Content-Type: application/json
-
-###
-
-### Atualizar configurações do sistema (parcial)
-PATCH {{baseUrl}}/sistema
-Content-Type: application/json
-
-{
-  "limiteCPU": 80,
-  "limiteRAM": 85
-}
-
-###
-
-### Substituir configurações do sistema (completo) — usado pela tela de Configurações
-PUT {{baseUrl}}/sistema
-Content-Type: application/json
-
-{
-  "nome": "WebVision Lab",
-  "intervaloAtualizacao": "5 segundos",
-  "fusoHorario": "América/São Paulo (UTC-3)",
-  "tema": "Escuro",
-  "subrede": "192.168.1.0/24",
-  "portaAgente": 8089,
-  "timeoutConexao": 5000,
-  "alertasEmail": true,
-  "emailDestino": "admin@escola.edu.br",
-  "limiteCPU": 80,
-  "limiteRAM": 85
-}
-
-###############################################################
-# OUTROS
-###############################################################
-
-### Obter dados do usuário
-GET {{baseUrl}}/usuario
-Content-Type: application/json
-
-###
-
-### Obter KPIs do dashboard
+### Indicadores
 GET {{baseUrl}}/kpis
+Authorization: Bearer {{token}}
+
+### Configurações
+GET {{baseUrl}}/sistema
+Authorization: Bearer {{token}}
+
+### Atualizar configurações
+PATCH {{baseUrl}}/sistema
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
-###
+{"limiteCPU":80,"limiteRAM":85}
 
-### Obter relatórios de desempenho
-GET {{baseUrl}}/relatorios
+### Substituir configurações
+PUT {{baseUrl}}/sistema
+Authorization: Bearer {{token}}
 Content-Type: application/json
+
+{"nome":"WebVision Lab","intervaloAtualizacao":"5 segundos","fusoHorario":"América/São Paulo (UTC-3)","tema":"Escuro","subrede":"192.168.1.0/24","portaAgente":8089,"timeoutConexao":5000,"alertasEmail":false,"emailDestino":"","limiteCPU":80,"limiteRAM":85}
+
+### Excluir alerta (ajuste o ID para um registro de teste)
+DELETE {{baseUrl}}/alertas/{{alertaId}}
+Authorization: Bearer {{token}}
+
+### Excluir dispositivo (ajuste o ID para um registro de teste)
+DELETE {{baseUrl}}/dispositivos/{{dispositivoId}}
+Authorization: Bearer {{token}}
