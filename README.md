@@ -86,3 +86,21 @@ Depois acesse `http://localhost:5500/login.html` (ou use a extensão
 - [x] Filtros e busca com tratamento de eventos (`input`, `change`, `click`, `submit` com `preventDefault`).
 - [x] Manipulação do DOM 100% manual (sem `innerHTML`).
 - [x] Modularização com ES Modules.
+
+## Monitoramento por SNMP
+O back-end consulta os equipamentos por SNMP v2c (biblioteca `net-snmp`), sem agente. A cada
+`SNMP_POLL_INTERVAL_MS` os dispositivos com `snmpAtivo=true` sao consultados e a leitura e gravada.
+
+| Metrica | OID |
+|---|---|
+| CPU (%) | `hrProcessorLoad` 1.3.6.1.2.1.25.3.3.1.2 (media dos nucleos) |
+| RAM (%) | `hrStorageTable` 1.3.6.1.2.1.25.2.3.1, linha `hrStorageRam` |
+| Trafego in/out (bps) | `ifHCInOctets` / `ifHCOutOctets` (31.1.1.1.6 / .10), sem loopback; calculado entre duas coletas |
+| Latencia | tempo da consulta a `sysUpTime` 1.3.6.1.2.1.1.3.0 |
+| VMs | linhas da subarvore em `oidVms` (ex.: ESXi `1.3.6.1.4.1.6876.2.1.1.2`, VMWARE-VMINFO-MIB) |
+
+Configure um dispositivo (ADMIN) com `PATCH /api/dispositivos/:id`:
+`{ "snmpAtivo": true, "snmpCommunity": "public", "snmpPorta": 161, "oidVms": "1.3.6.1.4.1.6876.2.1.1.2" }`
+e teste na hora com `POST /api/dispositivos/:id/snmp/coletar`. A community nunca e devolvida pela API.
+No equipamento, habilite o agente SNMP (ex.: `snmpd` no Linux) e libere UDP/161 para o servidor.
+Requisito: o equipamento precisa expor HOST-RESOURCES-MIB (CPU/RAM); sem isso a coleta falha.
