@@ -15,11 +15,12 @@ async function listarSeries(req, res) {
   res.json({ data: series(ls, req.query.periodo) });
 }
 async function kpis(req, res) {
-  const [dispositivosTotal, dispositivosOnline, alertasAtivos, leitura] = await prisma.$transaction([
+  const [dispositivosTotal, dispositivosOnline, alertasAtivos, leitura, vms] = await prisma.$transaction([
     prisma.dispositivo.count(), prisma.dispositivo.count({ where: { status: 'online' } }),
     prisma.alerta.count({ where: { ativo: true } }),
     prisma.leitura.aggregate({ where: { coletadoEm: janela('24h') }, _avg: { uptimePercent: true, latenciaMs: true } }),
+    prisma.dispositivo.aggregate({ where: { status: 'online' }, _sum: { vmsAtivas: true } }),
   ]);
-  res.json({ data: { dispositivosTotal, dispositivosOnline, alertasAtivos, uptimeMedio: leitura._avg.uptimePercent, latenciaMedia: leitura._avg.latenciaMs } });
+  res.json({ data: { dispositivosTotal, dispositivosOnline, alertasAtivos, uptimeMedio: leitura._avg.uptimePercent, latenciaMedia: leitura._avg.latenciaMs, vmsAtivas: vms._sum.vmsAtivas ?? 0 } });
 }
 module.exports = { listar, listarSeries, kpis };
