@@ -359,6 +359,9 @@ table {
 .kpi-grid--3 {
     grid-template-columns: repeat(3, 1fr);
 }
+.kpi-grid--5 {
+    grid-template-columns: repeat(5, 1fr);
+}
 
 .kpi-card {
     display: flex;
@@ -1240,7 +1243,8 @@ table {
         grid-template-columns: 1fr;
     }
 
-    .kpi-grid {
+    .kpi-grid,
+    .kpi-grid--5 {
         grid-template-columns: repeat(2, 1fr);
     }
 
@@ -1322,7 +1326,8 @@ table {
     }
 
     .kpi-grid,
-    .kpi-grid--3 {
+    .kpi-grid--3,
+    .kpi-grid--5 {
         grid-template-columns: 1fr;
     }
 
