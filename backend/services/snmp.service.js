@@ -99,6 +99,19 @@ function obter(sessao, oids) {
   return new Promise((resolve, reject) => sessao.get(oids, (err, vbs) => err ? reject(err) : resolve(vbs)));
 }
 
+const OID_SISTEMA = Object.freeze({ descricao: '1.3.6.1.2.1.1.1.0', uptime: '1.3.6.1.2.1.1.3.0', nome: '1.3.6.1.2.1.1.5.0' });
+/** Consulta sysDescr/sysUpTime/sysName de um IP. Lanca erro se nao houver resposta SNMP. */
+async function sondar(ip, { community, porta = 161, timeoutMs } = {}, { abrir = abrirSessao } = {}) {
+  const sessao = abrir({ ip, snmpCommunity: community, snmpPorta: porta }, { timeoutMs: timeoutMs ?? Number(process.env.SNMP_DISCOVERY_TIMEOUT_MS ?? 1500) });
+  try {
+    const vbs = await obter(sessao, [OID_SISTEMA.descricao, OID_SISTEMA.uptime, OID_SISTEMA.nome]);
+    if (vbs.some(vb => snmp.isVarbindError(vb))) throw new Error('Resposta SNMP invalida.');
+    const texto = (vb) => Buffer.isBuffer(vb.value) ? vb.value.toString('utf8') : String(vb.value ?? '');
+    return { ip, descricao: texto(vbs[0]).slice(0, 255), uptimeCentesimos: Number(vbs[1].value) || 0, nome: texto(vbs[2]).slice(0, 100) };
+  } finally {
+    sessao.close();
+  }
+}
 /** Percorre uma subarvore e devolve os varbinds validos. */
 function percorrer(sessao, oid) {
   return new Promise((resolve, reject) => {
@@ -150,4 +163,4 @@ async function coletar(dispositivo, estado = novoEstado(), { agora = () => Date.
 }
 
 module.exports = { OID, paraBigInt, agruparTabela, calcularCpu, calcularRam, somarOctetos, taxaBps,
-  registrarTentativa, novoEstado, coletar };
+  registrarTentativa, novoEstado, coletar, sondar };

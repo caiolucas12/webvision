@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebVision - Descoberta SNMP</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" aria-label="Navegação principal">
+            <div class="sidebar-brand">
+                <span class="brand-mark">WV</span>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-label">WEBVISION</span>
+                    <span class="sidebar-brand-title">Monitoramento</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="index.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9632;</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="dispositivos.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9654;</span>
+                        Dispositivos
+                    </a>
+                </li>
+                <li class="sidebar-nav-item active">
+                    <a href="descoberta.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9906;</span>
+                        Descoberta SNMP
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="agentes.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#8681;</span>
+                        Agentes SNMP
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="alertas.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9888;</span>
+                        Alertas
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="relatorios.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9776;</span>
+                        Relatórios
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="configuracoes.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9881;</span>
+                        Configurações
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="user-iniciais"></div>
+                    <div class="sidebar-user-info">
+                        <span class="sidebar-user-name" id="user-nome"></span>
+                        <span class="sidebar-user-role" id="user-papel"></span>
+                    </div>
+                </div>
+                <a href="login.html" class="sidebar-logout">Sair</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 class="topbar-title">Descoberta SNMP</h1>
+                    <span class="topbar-subtitle">Encontre e cadastre equipamentos da rede</span>
+                </div>
+            </header>
+            <main class="main-content">
+                <section class="panel" aria-label="Descobrir dispositivos">
+                    <div class="panel-header"><h2 class="panel-title">Descobrir dispositivos</h2></div>
+                    <div class="panel-body">
+                        <p class="form-hint">A varredura consulta cada IP da faixa por SNMP (unicast), sem broadcast. O servidor WebVision precisa ter rota até a sub-rede.</p>
+                        <form id="form-descoberta" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="ds-cidr">Sub-rede</label>
+                                    <input type="text" id="ds-cidr" class="form-input" placeholder="192.168.1.0/24" autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="ds-versao">Versão SNMP</label>
+                                    <select id="ds-versao" class="form-select"><option value="2c">SNMPv2c</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="ds-porta">Porta</label>
+                                    <input type="number" id="ds-porta" class="form-input" value="161" min="1" max="65535">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ds-community">Community de leitura</label>
+                                <input type="password" id="ds-community" class="form-input" autocomplete="off">
+                            </div>
+                            <button type="submit" id="ds-executar" class="btn btn-primary">Descobrir dispositivos</button>
+                        </form>
+                    </div>
+                </section>
+                <section class="panel" aria-label="Resultado da descoberta" id="ds-painel-resultado" hidden>
+                    <div class="panel-header"><h2 class="panel-title" id="ds-titulo-resultado">Equipamentos encontrados</h2></div>
+                    <div class="panel-body">
+                        <table class="data-table">
+                            <thead><tr><th></th><th>Nome</th><th>IP</th><th>Sistema</th><th>Descrição</th><th>Situação</th></tr></thead>
+                            <tbody id="ds-resultado"></tbody>
+                        </table>
+                        <p><button type="button" id="ds-cadastrar" class="btn btn-primary">Monitorar selecionados</button></p>
+                    </div>
+                </section>
+                <section class="panel" aria-label="Equipamentos monitorados por SNMP">
+                    <div class="panel-header"><h2 class="panel-title">Monitorados por SNMP</h2></div>
+                    <div class="panel-body">
+                        <table class="data-table">
+                            <thead><tr><th>Nome</th><th>IP</th><th>Coleta</th><th>Status</th><th>Ações</th></tr></thead>
+                            <tbody id="ds-monitorados"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="js/pages/descoberta.js"></script>
+</body>
+</html>
