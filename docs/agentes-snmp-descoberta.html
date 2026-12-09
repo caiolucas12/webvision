@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>WebVision - Agentes SNMP e descoberta</title>
+<style>
+:root{--upd8-navy:#1B3A6B;--upd8-navy-dark:#12233D;--upd8-orange:#E8791E;--upd8-blue:#2E6DB4;--upd8-ink:#3C3C3C;--upd8-muted:#7A7A7A;--upd8-surface:#F2F4F7;--upd8-white:#FFFFFF;--upd8-font:"Inter","Helvetica Neue",Arial,sans-serif;--upd8-mono:"Consolas","Menlo",monospace}
+@page{size:A4;margin:2cm 2.2cm 2.2cm 2.2cm}
+body{font-family:var(--upd8-font);color:var(--upd8-ink);font-size:10.5pt;line-height:1.45;margin:0}
+.logo{font-size:20pt;font-weight:700;color:var(--upd8-orange);margin-bottom:8px}.logo span{color:var(--upd8-blue)}
+.bar{background:var(--upd8-navy);color:#fff;padding:16px 20px}.bar h1{color:#fff;margin:0;font-size:26pt}
+.sub{color:var(--upd8-orange);font-weight:700;font-size:13pt;margin:12px 0 2px}.meta{color:var(--upd8-muted);font-size:9pt;margin-bottom:14px}
+.kicker{color:var(--upd8-orange);text-transform:uppercase;font-weight:600;letter-spacing:.06em;font-size:8.5pt}
+.upd8-box{background:var(--upd8-surface);border-top:3px solid var(--upd8-blue);padding:10px 14px;margin:12px 0}.upd8-box--warn{border-top-color:var(--upd8-orange)}
+.upd8-box b{color:var(--upd8-navy)}
+h2{color:var(--upd8-navy);font-size:18pt;margin:22px 0 6px}h3{color:var(--upd8-navy);font-size:14pt;margin:14px 0 4px}
+.n{color:var(--upd8-orange);font-weight:700}
+ol.sum{margin:0;padding-left:20px}ol.sum li::marker{color:var(--upd8-orange);font-weight:700}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:9.5pt}th{background:var(--upd8-navy);color:#fff;text-align:left;padding:5px 8px}td{padding:5px 8px;border:1px solid #e3e6ea;vertical-align:top}tr:nth-child(even) td{background:#fafbfc}
+code{font-family:var(--upd8-mono);background:var(--upd8-surface);padding:.1em .35em;border-radius:3px;font-size:9pt}
+pre{font-family:var(--upd8-mono);background:var(--upd8-surface);padding:8px 10px;font-size:8.5pt;border-radius:3px;white-space:pre-wrap}
+.foot{color:var(--upd8-muted);font-size:8pt;border-top:1px solid #ddd;margin-top:26px;padding-top:6px}
+h2,h3{break-after:avoid}.upd8-box,table,pre{break-inside:avoid}
+</style></head><body>
+<div class="logo">:up<span>d8</span></div>
+<div class="bar"><h1>WebVision: agentes SNMP e descoberta de equipamentos</h1></div>
+<div class="sub">O que foi implementado e como usar</div>
+<div class="meta">Documentação técnica · dezembro de 2026 · branch feat/snmp-agentes-descoberta</div>
+<div class="upd8-box"><b>Resumo em uma frase</b><br>O WebVision agora gera scripts que preparam um host Ubuntu/Debian ou Windows para SNMP, descobre por sub-rede os equipamentos que respondem, cadastra os escolhidos e inicia a coleta de CPU, RAM e tráfego.</div>
+<div class="upd8-box"><b>NESTE GUIA</b><ol class="sum"><li>Visão geral</li><li>Scripts do agente SNMP</li><li>Entrega pelo Nginx</li><li>API</li><li>Interface</li><li>Segurança</li><li>Validação</li><li>Limitações e próximos passos</li><li>Commits</li></ol></div>
+
+<h2><span class="n">1.</span> Visão geral</h2>
+<p>O servidor central roda o WebVision. Os hosts monitorados só precisam do agente SNMP (<code>snmpd</code> no Linux, serviço SNMP no Windows). Fluxo do administrador:</p>
+<table><tr><th>Etapa</th><th>Onde</th><th>Resultado</th></tr>
+<tr><td>1. Gerar script</td><td>Página Agentes SNMP</td><td>Arquivo personalizado (community única, IP do servidor, porta)</td></tr>
+<tr><td>2. Executar no host</td><td>Terminal do host</td><td>Agente instalado, restrito ao servidor, firewall ajustado</td></tr>
+<tr><td>3. Descobrir</td><td>Página Descoberta SNMP</td><td>Lista dos IPs que responderam</td></tr>
+<tr><td>4. Monitorar</td><td>Mesma página</td><td>Cadastro com SNMP ativo e primeira coleta imediata</td></tr>
+<tr><td>5. Gerenciar</td><td>Mesma página</td><td>Habilitar, desabilitar e remover</td></tr></table>
+
+<h2><span class="n">2.</span> Scripts do agente SNMP</h2>
+<p>Ficam em <code>scripts/snmp/</code>.</p>
+<table><tr><th>Arquivo</th><th>Situação</th></tr>
+<tr><td><code>linux/ubuntu-debian.sh</code></td><td>Implementado. Detecta o sistema, instala <code>snmpd</code> e <code>snmp</code>, faz backup do <code>snmpd.conf</code>, grava <code>rocommunity &lt;community&gt; &lt;IP do servidor&gt;</code> e <code>agentAddress udp:&lt;porta&gt;</code>, libera UDP no ufw ou firewalld somente para o servidor, reinicia o serviço e confere a escuta na porta.</td></tr>
+<tr><td><code>windows/configurar-snmp.ps1</code></td><td>Implementado. Instala o recurso SNMP (cliente ou servidor), define a community somente leitura e o gerente permitido no registro, cria regra de firewall UDP 161 restrita ao servidor e reinicia o serviço.</td></tr>
+<tr><td><code>linux/fedora.sh</code></td><td>Reservado. Apenas informa que ainda não existe (exit 2).</td></tr></table>
+<p>Todos validam a entrada: community limitada a <code>[A-Za-z0-9_.-]</code> (até 64) e IPv4 para o servidor, o que impede injeção nos arquivos de configuração.</p>
+
+<h2><span class="n">3.</span> Entrega pelo Nginx</h2>
+<p>O <code>Dockerfile.frontend</code> copia <code>scripts/</code> para <code>/usr/share/nginx/html/scripts/</code>. Com o servidor em 192.168.1.10:</p>
+<pre>curl -O http://192.168.1.10:8080/scripts/snmp/linux/ubuntu-debian.sh
+chmod +x ubuntu-debian.sh
+sudo ./ubuntu-debian.sh --community SUA_COMMUNITY --server 192.168.1.10</pre>
+<p>Esses arquivos são modelos sem credenciais. O <code>Dockerfile.backend</code> também copia <code>scripts/</code>, usado para gerar a versão personalizada. Os arquivos de containerização vieram da branch <code>feat/containerizacao</code>.</p>
+
+<h2><span class="n">4.</span> API</h2>
+<p>Todas as rotas exigem papel <b>ADMIN</b> e respondem com <code>Cache-Control: no-store</code>.</p>
+<table><tr><th>Rota</th><th>Função</th></tr>
+<tr><td><code>POST /api/agentes/script</code></td><td>Recebe <code>so</code>, <code>servidor</code>, <code>porta</code>, <code>community</code> (opcional). Devolve nome do arquivo, conteúdo e a community (gerada com 18 bytes aleatórios quando omitida).</td></tr>
+<tr><td><code>POST /api/descoberta/executar</code></td><td>Recebe <code>cidr</code>, <code>community</code>, <code>porta</code>. Faz um GET SNMP (sysDescr, sysUpTime, sysName) por IP, com 64 consultas simultâneas e limite de /22 (1022 hosts). A community não é gravada.</td></tr>
+<tr><td><code>POST /api/descoberta/cadastrar</code></td><td>Cria os dispositivos com <code>snmpAtivo</code>, ignora IPs já cadastrados e dispara a primeira coleta. O coletor periódico existente assume depois.</td></tr></table>
+<p>Habilitar, desabilitar e remover usam as rotas já existentes <code>PATCH</code> e <code>DELETE /api/dispositivos/:id</code>. A API nunca devolve a community de um dispositivo.</p>
+
+<h2><span class="n">5.</span> Interface</h2>
+<p><b>Agentes SNMP</b> (<code>agentes.html</code>): escolha de sistema, versão, porta, IP do servidor e community; baixa o script como arquivo local (Blob) e mostra o comando de execução. O botão para ir à descoberta repassa a community pelo <code>sessionStorage</code>, que é descartado ao ser lido.</p>
+<p><b>Descoberta SNMP</b> (<code>descoberta.html</code>): formulário de sub-rede, community e porta; tabela com checkbox por equipamento encontrado; tabela dos monitorados com Habilitar/Desabilitar e Remover. Ambas entram no menu lateral de todas as telas.</p>
+
+<h2><span class="n">6.</span> Segurança</h2>
+<div class="upd8-box upd8-box--warn"><b style="color:var(--upd8-orange)">Atenção</b><br>O script gerado contém a community. Trate o arquivo como credencial e não o publique nem o versione.</div>
+<ul><li>Community nunca vai em URL, no GitHub ou nos modelos servidos pelo Nginx.</li>
+<li>Uma community diferente por host quando o campo fica em branco.</li>
+<li>Host só responde ao IP do servidor (agente e firewall).</li>
+<li>A varredura tem limite de tamanho e exige ADMIN, pois o servidor emite tráfego para a rede informada.</li>
+<li>SNMPv2c trafega a community sem criptografia. Use em rede confiável.</li></ul>
+
+<h2><span class="n">7.</span> Validação</h2>
+<table><tr><th>O que</th><th>Como</th><th>Resultado</th></tr>
+<tr><td>Descoberta e cadastro</td><td>Teste de integração com um agente SNMP real (net-snmp Agent em 127.0.0.1)</td><td>Passou: encontra com a community certa, ignora a errada, cadastra, marca como cadastrado, desabilita e remove</td></tr>
+<tr><td>Expansão de CIDR, geração e escape de scripts</td><td>Testes unitários</td><td>Passou</td></tr>
+<tr><td>Suíte completa</td><td><code>npm test</code></td><td>74 testes, 0 falhas</td></tr>
+<tr><td>Script Ubuntu/Debian</td><td><code>bash -n</code> e execução sem root</td><td>Sintaxe OK e bloqueio por falta de root confirmado</td></tr>
+<tr><td>Script Windows</td><td>Análise de sintaxe pelo parser do PowerShell</td><td>Sem erros</td></tr></table>
+<div class="upd8-box upd8-box--warn"><b style="color:var(--upd8-orange)">Ainda não validado</b><br>Os scripts não foram executados em um Ubuntu/Debian nem em um Windows reais (o WSL não está disponível nesta máquina). As páginas também não foram abertas em um navegador. Execute o script em uma VM Ubuntu e rode a descoberta antes de liberar para uso.</div>
+
+<h2><span class="n">8.</span> Limitações e próximos passos</h2>
+<ul><li>Somente SNMPv2c, pois é a versão do coletor atual. SNMPv3 exigiria mudar <code>snmp.service.js</code>.</li>
+<li>O SNMP do Windows só usa a porta 161 e pode não expor contadores de 64 bits (<code>ifHC*</code>), o que afetaria o tráfego.</li>
+<li>Script do Fedora ainda não implementado.</li>
+<li>Descoberta por broadcast não foi feita. No Docker, a varredura unicast exige que o contêiner alcance a sub-rede; redes fora da bridge podem pedir <code>network_mode: host</code> ou rotas.</li>
+<li>Hosts sem agente SNMP não aparecem. O WebVision não habilita SNMP remotamente.</li></ul>
+
+<h2><span class="n">9.</span> Commits</h2>
+<table><tr><th>Hash</th><th>Mensagem</th></tr><tr><td><code>36870fe</code></td><td>docs(readme): documentar agentes SNMP e descoberta</td></tr><tr><td><code>389351b</code></td><td>feat(frontend): paginas de agentes SNMP e descoberta de dispositivos</td></tr><tr><td><code>944b91a</code></td><td>feat(api): descoberta SNMP por IP, cadastro automatico e geracao de scripts do agente</td></tr><tr><td><code>2f6524b</code></td><td>feat(agentes): scripts de instalacao do agente SNMP (Ubuntu/Debian e Windows) servidos pelo Nginx</td></tr><tr><td><code>af8e690</code></td><td>feat(docker): incluir Dockerfiles, compose e nginx da containerizacao</td></tr></table>
+<div class="foot">:upd8 · dezembro de 2026 · contato@upd8.com.br<br>:upd8 — Nuvens inteligentes, solucoes brilhantes!</div>
+</body></html>
