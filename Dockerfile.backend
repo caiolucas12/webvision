@@ -13,6 +13,8 @@ RUN npm ci
 
 COPY backend/ ./backend/
 COPY prisma/ ./prisma/
+# Modelos dos scripts do agente SNMP, usados para gerar scripts personalizados.
+COPY scripts/ ./scripts/
 # O seed lê db.json da raiz do projeto.
 COPY db.json ./db.json
 
