@@ -1,11 +1,6 @@
 // config.js — configuração central da aplicação (ESM)
-// No desenvolvimento local (npm run web), o front-end roda na porta 5500 e
-// acessa a API diretamente na porta 3000. No Docker, o Nginx faz proxy de /api
-// para o serviço backend, permitindo acesso pela mesma origem.
-const usaApiLocal = window.location.port === "5500";
-export const API_BASE_URL = usaApiLocal
-  ? `${window.location.protocol}//${window.location.hostname}:3000/api`
-  : "/api";
+// Base URL da API REST Express (npm run dev / backend). Contrato: http://localhost:3000/api
+export const API_BASE_URL = "http://localhost:3000/api";
 
 // Nomes dos recursos REST expostos pela API (caminhos relativos a API_BASE_URL).
 export const RESOURCES = {
