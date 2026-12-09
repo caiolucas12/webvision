@@ -32,12 +32,12 @@ if ($Porta -ne 161) { Falha 'o servico SNMP do Windows so escuta na porta UDP 16
 # --- Identificacao do sistema ------------------------------------------------------------------
 $os = Get-CimInstance Win32_OperatingSystem
 Log "Sistema detectado: $($os.Caption)"
-$servidor = $os.ProductType -ne 1
+$windowsServer = $os.ProductType -ne 1
 
 # --- Instalacao do servico SNMP ----------------------------------------------------------------
 if (-not (Get-Service -Name SNMP -ErrorAction SilentlyContinue)) {
   Log 'Instalando o servico SNMP...'
-  if ($servidor) {
+  if ($windowsServer) {
     Install-WindowsFeature -Name SNMP-Service -IncludeManagementTools | Out-Null
   } else {
     Add-WindowsCapability -Online -Name 'SNMP.Client~~~~0.0.1.0' | Out-Null

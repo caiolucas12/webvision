@@ -20,6 +20,7 @@ const ORIGEM_NAO_LISTADA = 'http://origem-nao-listada.exemplo.com';
 // O ambiente precisa estar definido ANTES de importar o app (e, com ele, o Prisma).
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webvision-app-'));
 const arquivoBanco = path.join(pasta, 'app-test.db');
+fs.writeFileSync(arquivoBanco, '', { flag: 'wx' });
 const url = `file:${arquivoBanco.split(path.sep).join('/')}`;
 process.env.DATABASE_URL = url;
 process.env.CORS_ORIGIN = 'http://localhost:5500,http://127.0.0.1:5500';

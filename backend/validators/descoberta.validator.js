@@ -21,5 +21,7 @@ const script = z.object({
   community: z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/).optional(),
   porta: z.number().int().min(1).max(65535).default(161),
   versao,
-}).strict();
+}).strict().refine(v => v.so !== 'windows' || isIPv4(v.servidor), {
+  path: ['servidor'], message: 'Para Windows, informe um IPv4 sem prefixo CIDR.',
+});
 module.exports = { executar, cadastrar, script };
