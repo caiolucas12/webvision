@@ -97,3 +97,14 @@ Authorization: Bearer {{token}}
 ### Excluir dispositivo (ajuste o ID para um registro de teste)
 DELETE {{baseUrl}}/dispositivos/{{dispositivoId}}
 Authorization: Bearer {{token}}
+
+### Ativar SNMP em um dispositivo (ADMIN)
+PATCH http://localhost:3000/api/dispositivos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "snmpAtivo": true, "snmpCommunity": "public", "snmpPorta": 161, "oidVms": "1.3.6.1.4.1.6876.2.1.1.2" }
+
+### Coletar agora via SNMP
+POST http://localhost:3000/api/dispositivos/1/snmp/coletar
+Authorization: Bearer {{token}}

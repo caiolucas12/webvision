@@ -38,6 +38,13 @@ model Dispositivo {
   icone     String
   tipoIcone String  @map("tipo_icone")
 
+  // Coleta SNMP (v2c). snmpCommunity e uma credencial: nunca e devolvida pela API.
+  snmpAtivo     Boolean @default(false)
+  snmpCommunity String?
+  snmpPorta     Int     @default(161)
+  oidVms        String? // subarvore SNMP cujas linhas sao contadas como VMs
+  vmsAtivas     Int?
+
   alertas  Alerta[]
   leituras Leitura[]
 }
@@ -63,6 +70,9 @@ model Leitura {
   ram           Float
   latenciaMs    Float
   uptimePercent Float
+  trafegoEntradaBps Float?
+  trafegoSaidaBps   Float?
+  vmsAtivas         Int?
   coletadoEm    DateTime
 
   dispositivoId Int

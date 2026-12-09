@@ -42,6 +42,7 @@ async function main() {
   });
 
   server.on('listening', () => {
+    require('./services/snmp.coletor').iniciar();
     console.log(`http://localhost:${server.address().port}/api`);
   });
 
@@ -50,6 +51,7 @@ async function main() {
     if (encerrando) return;
     encerrando = true;
     console.log(`${sinal} recebido. Encerrando o servidor...`);
+    require('./services/snmp.coletor').parar();
     server.close(async (err) => {
       if (err) console.error('Erro ao fechar o servidor:', err);
       try {

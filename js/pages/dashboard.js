@@ -65,6 +65,7 @@ async function renderKpis() {
     document.getElementById("kpi-uptime").textContent = kpis.uptimeMedio;
     document.getElementById("kpi-alertas").textContent = kpis.alertasAtivos;
     document.getElementById("kpi-latencia").textContent = kpis.latenciaMedia;
+    document.getElementById("kpi-vms").textContent = kpis.vmsAtivas ?? 0;
   } catch (erro) {
     document.getElementById("badge-dispositivos-online").textContent = "indisponível";
     console.error("Falha ao carregar KPIs:", erro.message);

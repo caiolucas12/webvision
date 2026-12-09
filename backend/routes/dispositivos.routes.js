@@ -12,4 +12,5 @@ router.patch('/:id', requireRole('ADMIN'), validate({ params: schema.params, bod
 router.delete('/:id', requireRole('ADMIN'), validate({ params: schema.params }), run(c.remover));
 router.get('/:id/leituras', validate({ params: schema.params }), run(c.historico));
 router.post('/:id/leituras', requireRole('ADMIN'), validate({ params: schema.params, body: schema.leitura }), run(c.registrarLeitura));
+router.post('/:id/snmp/coletar', requireRole('ADMIN'), validate({ params: schema.params }), run(c.coletarSnmp));
 module.exports = router;
