@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebVision - Agentes SNMP</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" aria-label="Navegação principal">
+            <div class="sidebar-brand">
+                <span class="brand-mark">WV</span>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-label">WEBVISION</span>
+                    <span class="sidebar-brand-title">Monitoramento</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="index.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9632;</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="dispositivos.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9654;</span>
+                        Dispositivos
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="descoberta.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9906;</span>
+                        Descoberta SNMP
+                    </a>
+                </li>
+                <li class="sidebar-nav-item active">
+                    <a href="agentes.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#8681;</span>
+                        Agentes SNMP
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="alertas.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9888;</span>
+                        Alertas
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="relatorios.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9776;</span>
+                        Relatórios
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="configuracoes.html" class="sidebar-nav-link">
+                        <span class="nav-icon">&#9881;</span>
+                        Configurações
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="user-iniciais"></div>
+                    <div class="sidebar-user-info">
+                        <span class="sidebar-user-name" id="user-nome"></span>
+                        <span class="sidebar-user-role" id="user-papel"></span>
+                    </div>
+                </div>
+                <a href="login.html" class="sidebar-logout">Sair</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 class="topbar-title">Agentes SNMP</h1>
+                    <span class="topbar-subtitle">Prepare hosts para serem monitorados</span>
+                </div>
+            </header>
+            <main class="main-content">
+                <section class="panel" aria-label="Gerar script do agente">
+                    <div class="panel-header"><h2 class="panel-title">Script de instalação do agente SNMP</h2></div>
+                    <div class="panel-body">
+                        <p class="form-hint">O host precisa apenas do agente SNMP. Nenhum componente do WebVision é instalado nele.</p>
+                        <form id="form-agente" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="ag-so">Sistema operacional</label>
+                                    <select id="ag-so" class="form-select">
+                                        <option value="ubuntu-debian">Ubuntu / Debian</option>
+                                        <option value="windows">Windows (PowerShell)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="ag-versao">Versão SNMP</label>
+                                    <select id="ag-versao" class="form-select"><option value="2c">SNMPv2c</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="ag-porta">Porta UDP</label>
+                                    <input type="number" id="ag-porta" class="form-input" value="161" min="1" max="65535">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="ag-servidor">IP do servidor WebVision</label>
+                                    <input type="text" id="ag-servidor" class="form-input" placeholder="192.168.1.10" autocomplete="off">
+                                    <span class="form-hint">Somente este IP poderá consultar o host.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="ag-community">Community (opcional)</label>
+                                    <input type="text" id="ag-community" class="form-input" placeholder="Em branco = gerar uma community única" autocomplete="off">
+                                    <span class="form-hint">Letras, números, ponto, hífen e sublinhado (até 64).</span>
+                                </div>
+                            </div>
+                            <button type="submit" id="ag-gerar" class="btn btn-primary">Gerar e baixar script</button>
+                        </form>
+                    </div>
+                </section>
+                <section class="panel" id="ag-resultado" aria-label="Instruções" hidden>
+                    <div class="panel-header"><h2 class="panel-title">Instruções</h2></div>
+                    <div class="panel-body" id="ag-instrucoes"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="js/pages/agentes.js"></script>
+</body>
+</html>
