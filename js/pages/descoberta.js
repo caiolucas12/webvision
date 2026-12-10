@@ -6,6 +6,7 @@ import { el, limpar, linha, ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
 import { toast, confirmar } from "../ui.js";
 const CHAVE_COMMUNITY = "webvision:descoberta:community";
+const CHAVE_CONFIG = "webvision:descoberta:config";
 const refs = {};
 let ultima = null; // { community, porta, encontrados }
 function segmento(texto, classe) { return el("span", { class: classe, text: texto }); }
@@ -97,10 +98,19 @@ ready(() => {
     resultado: document.getElementById("ds-resultado"), cadastrar: document.getElementById("ds-cadastrar"),
     monitorados: document.getElementById("ds-monitorados"),
   });
-  try { // community gerada na página de agentes: usada uma única vez e descartada
+  try { // Dados da página de agentes: preenchidos uma única vez e descartados.
     const guardada = sessionStorage.getItem(CHAVE_COMMUNITY);
-    if (guardada) { refs.community.value = guardada; sessionStorage.removeItem(CHAVE_COMMUNITY); }
-  } catch (_) { /* ignora */ }
+    const configuracao = sessionStorage.getItem(CHAVE_CONFIG);
+    sessionStorage.removeItem(CHAVE_COMMUNITY);
+    sessionStorage.removeItem(CHAVE_CONFIG);
+    if (guardada) refs.community.value = guardada;
+    if (configuracao) {
+      const { porta, cidr } = JSON.parse(configuracao);
+      if (Number.isInteger(porta) && porta >= 1 && porta <= 65535) refs.porta.value = String(porta);
+      if (typeof cidr === "string" && cidr) refs.cidr.value = cidr;
+    }
+    if (guardada) (refs.cidr.value ? refs.executar : refs.cidr).focus();
+  } catch (_) { /* preenchimento manual continua disponível */ }
   document.getElementById("form-descoberta").addEventListener("submit", descobrir);
   refs.cadastrar.addEventListener("click", cadastrar);
   carregarMonitorados();

@@ -128,12 +128,12 @@ Requisito: o equipamento precisa expor HOST-RESOURCES-MIB (CPU/RAM); sem isso a 
 
 Os hosts monitorados precisam apenas do agente SNMP (nada do WebVision é instalado neles).
 
-1. Em **Agentes SNMP**, escolha o sistema (Ubuntu/Debian ou Windows), o IP do servidor WebVision e, opcionalmente, a community. O servidor gera o script já configurado (community única por host, consultas permitidas somente do IP informado) e o navegador o baixa. A community não trafega em URL.
+1. Em **Agentes SNMP**, escolha o sistema (Ubuntu/Debian ou Windows), o IP do servidor WebVision e, opcionalmente, a community e o IP ou sub-rede do equipamento a monitorar. O servidor gera o script já configurado (community única por host, consultas permitidas somente do IP informado) e o navegador o baixa. A community não trafega em URL.
 2. Execute o script no host (`sudo bash webvision-snmp-ubuntu-debian.sh` ou `powershell -ExecutionPolicy Bypass -File .\webvision-snmp-windows.ps1`).
-3. Em **Descoberta SNMP**, informe a sub-rede (ex.: `192.168.1.0/24`, até /22), a community e a porta. A varredura é unicast (um GET SNMP por IP), sem broadcast, e funciona na rede bridge do Docker desde que o contêiner tenha rota até a sub-rede.
+3. Clique em **Ir para a descoberta com estes dados** para preencher automaticamente a community, a porta e o endereço do host, quando informado. Também é possível preencher esses dados manualmente em **Descoberta SNMP** (ex.: `192.168.1.0/24`, até /22). A varredura é unicast (um GET SNMP por IP), sem broadcast. O servidor precisa ter rota até a sub-rede.
 4. Marque os equipamentos e clique em **Monitorar selecionados**: o cadastro é feito com SNMP ativo e a coleta de CPU, RAM e tráfego começa em seguida. A mesma página permite habilitar, desabilitar e remover.
 
-Modelos genéricos (sem credenciais) ficam em `scripts/snmp/` e também são servidos pelo Nginx em `http://<servidor>:8080/scripts/snmp/linux/ubuntu-debian.sh`; nesse caso informe `--community` e `--server` na linha de comando. Limitações: somente SNMPv2c; o script do Fedora ainda não existe; o SNMP do Windows só escuta na porta 161.
+Modelos genéricos (sem credenciais) ficam em `scripts/snmp/` e podem ser usados diretamente, informando `--community` e `--server` na linha de comando. A entrega pelo Nginx existe apenas na branch `feat/containerizacao`. Limitações: somente SNMPv2c; o script do Fedora ainda não existe; o SNMP do Windows só escuta na porta 161.
 
 API (ADMIN): `POST /api/descoberta/executar`, `POST /api/descoberta/cadastrar`, `POST /api/agentes/script`.
 
