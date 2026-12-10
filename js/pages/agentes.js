@@ -16,7 +16,7 @@ function baixar(nomeArquivo, conteudo) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function bloco(texto) {
-  return el("pre", { class: "upd8-code", text: texto, attrs: { style: "background:#F2F4F7;padding:.6rem .8rem;border-radius:4px;overflow:auto;font-family:Consolas,Menlo,monospace" } });
+  return el("pre", { class: "upd8-code", text: texto });
 }
 function mostrarInstrucoes(so, resultado, servidor) {
   const comando = so === "windows"
@@ -47,6 +47,7 @@ async function gerar(evento) {
   const community = refs.community.value.trim();
   const porta = Number(refs.porta.value);
   if (!/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(servidor)) return toast("Informe o IPv4 do servidor WebVision.", "error");
+  if (so === "windows" && servidor.includes("/")) return toast("Para Windows, informe o IP do servidor sem /32.", "error");
   if (community && !/^[A-Za-z0-9_.-]{1,64}$/.test(community)) return toast("Community inválida.", "error");
   if (so === "windows" && porta !== 161) return toast("O Windows só suporta a porta 161.", "error");
   refs.botao.disabled = true;

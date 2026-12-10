@@ -211,6 +211,10 @@ A coleta periódica é controlada por `SNMP_POLL_INTERVAL_MS` (30.000 ms por pad
 
 A coleta manual pode ser testada pelo endpoint autenticado de administrador `POST /api/dispositivos/:id/snmp/coletar`. Configure previamente o dispositivo com `snmpAtivo=true`, community e porta SNMP.
 
+O healthcheck da API verifica o banco de dados. Para validar SNMP, execute a coleta manual em um equipamento autorizado e confirme que a leitura foi gravada no histórico do dispositivo.
+
+Em caso de timeout, confira se o agente permite o IP de origem que recebe do backend. Com NAT, esse IP pode ser o do host Docker. Se o agente estiver no próprio host, use um endereço alcançável pelo contêiner, pois `127.0.0.1` aponta para o próprio contêiner.
+
 **Mantenha uma única réplica do serviço backend.** O coletor periódico é iniciado pelo próprio servidor e mantém contadores em memória; executar duas réplicas do back-end faria ambas consultarem os mesmos dispositivos e duplicaria as leituras.
 
 Se o host conseguir consultar um equipamento, mas o container não, investigue primeiro o roteamento da rede Docker e o firewall do equipamento/host. Não habilite `network_mode: host` ou `privileged` sem demonstrar que a rede bridge é insuficiente.

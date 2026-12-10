@@ -84,6 +84,7 @@ async function estado(prisma) {
 test.before(() => {
   pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webvision-banco-'));
   modelo = path.join(pasta, 'modelo.db');
+  fs.writeFileSync(modelo, '', { flag: 'wx' });
   const migracao = executar(
     process.execPath,
     [PRISMA_CLI, 'migrate', 'deploy', '--schema', path.join(RAIZ, 'prisma', 'schema.prisma')],

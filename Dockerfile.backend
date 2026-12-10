@@ -33,4 +33,5 @@ EXPOSE 3000
 USER node
 
 # Aplica migrations pendentes antes de iniciar a API e o coletor SNMP.
-CMD ["sh", "-c", "npx prisma migrate deploy && node backend/server.js"]
+# Entrega SIGTERM ao Node.js para encerrar o coletor e desconectar o Prisma.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node backend/server.js"]

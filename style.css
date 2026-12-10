@@ -1564,6 +1564,15 @@ table {
     margin-top: 1.5rem;
 }
 
+.upd8-code {
+    background: var(--bg);
+    color: var(--text);
+    padding: .6rem .8rem;
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    font-family: Consolas, Menlo, monospace;
+}
+
 /* --- Impressão (Exportar PDF em relatórios) --- */
 @media print {
     .sidebar,

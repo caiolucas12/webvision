@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webvision-recursos-'));
+fs.writeFileSync(path.join(pasta, 'test.db'), '', { flag: 'wx' });
 process.env.DATABASE_URL = `file:${path.join(pasta,'test.db').split(path.sep).join('/')}`;
 process.env.JWT_SECRET = 'segredo-local-exclusivo-dos-testes-de-recursos';
 const cli = require.resolve('prisma/build/index.js');
