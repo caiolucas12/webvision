@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'webvision-descoberta-'));
+fs.writeFileSync(path.join(pasta, 'test.db'), '', { flag: 'wx' });
 process.env.DATABASE_URL = `file:${path.join(pasta, 'test.db').split(path.sep).join('/')}`;
 process.env.JWT_SECRET = 'segredo-local-exclusivo-dos-testes-de-descoberta';
 process.env.SNMP_DISCOVERY_TIMEOUT_MS = '500';
@@ -52,7 +53,11 @@ test('descobre apenas o host que responde com a community correta', async () => 
   assert.equal(ok.body.data.encontrados.length, 1);
   assert.deepEqual({ ip: ok.body.data.encontrados[0].ip, nome: ok.body.data.encontrados[0].nome, sistema: ok.body.data.encontrados[0].sistema, cadastrado: ok.body.data.encontrados[0].cadastrado },
     { ip: '127.0.0.1', nome: 'host-lab', sistema: 'Linux', cadastrado: false });
+});
+
+test('community incorreta retorna zero equipamentos', async () => {
   const errada = await api('post', '/descoberta/executar').send({ cidr: '127.0.0.1/32', community: 'outra', porta: PORTA });
+  assert.equal(errada.status, 200);
   assert.equal(errada.body.data.encontrados.length, 0);
 });
 test('cadastra o host descoberto com SNMP ativo sem expor a community', async () => {
@@ -79,5 +84,8 @@ test('POST /agentes/script devolve script personalizado sem cache', async () => 
   assert.equal(r.status, 200);
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.ok(r.body.data.conteudo.includes(r.body.data.community));
+});
+
+test('sistema sem script retorna HTTP 400', async () => {
   assert.equal((await api('post', '/agentes/script').send({ so: 'macos', servidor: '192.168.1.10' })).status, 400);
 });

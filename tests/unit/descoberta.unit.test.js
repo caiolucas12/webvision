@@ -45,3 +45,10 @@ test('gerarScript rejeita community com caracteres de shell', () => {
   assert.equal(schema.script.safeParse({ so: 'ubuntu-debian', servidor: '1.2.3.4', community: "x';id" }).success, false);
   assert.equal(schema.script.safeParse({ so: 'ubuntu-debian', servidor: '1.2.3.4;id' }).success, false);
 });
+
+test('CIDR no servidor é permitido para Linux e rejeitado para Windows', () => {
+  const servidor = '192.168.1.10/32';
+  assert.equal(schema.script.safeParse({ so: 'windows', servidor }).success, false);
+  assert.equal(schema.script.safeParse({ so: 'ubuntu-debian', servidor }).success, true);
+  assert.equal(schema.script.safeParse({ so: 'windows', servidor: '192.168.1.10' }).success, true);
+});
