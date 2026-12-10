@@ -1,0 +1,11 @@
+# Front-end estático do WebVision servido pelo Nginx.
+FROM nginx:alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY *.html /usr/share/nginx/html/
+COPY style.css /usr/share/nginx/html/style.css
+COPY js/ /usr/share/nginx/html/js/
+# Scripts de instalacao do agente SNMP (modelos genericos, sem credenciais).
+COPY scripts/ /usr/share/nginx/html/scripts/
+
+EXPOSE 80
