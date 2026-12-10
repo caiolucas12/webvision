@@ -120,6 +120,11 @@
                                     <span class="form-hint">Letras, números, ponto, hífen e sublinhado (até 64).</span>
                                 </div>
                             </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ag-alvo">IP do host ou sub-rede (opcional)</label>
+                                <input type="text" id="ag-alvo" class="form-input" placeholder="192.168.1.20 ou 192.168.1.0/24" autocomplete="off">
+                                <span class="form-hint">Endereço do equipamento a monitorar, não do servidor WebVision. Será preenchido na descoberta.</span>
+                            </div>
                             <button type="submit" id="ag-gerar" class="btn btn-primary">Gerar e baixar script</button>
                         </form>
                     </div>

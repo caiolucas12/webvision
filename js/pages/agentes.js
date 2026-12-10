@@ -6,6 +6,7 @@ import { el, limpar, ready } from "../dom.js";
 import { iniciarLayout } from "../layout.js";
 import { toast } from "../ui.js";
 export const CHAVE_COMMUNITY = "webvision:descoberta:community";
+const CHAVE_CONFIG = "webvision:descoberta:config";
 const refs = {};
 function baixar(nomeArquivo, conteudo) {
   const url = URL.createObjectURL(new Blob([conteudo], { type: "text/plain;charset=utf-8" }));
@@ -18,7 +19,7 @@ function baixar(nomeArquivo, conteudo) {
 function bloco(texto) {
   return el("pre", { class: "upd8-code", text: texto });
 }
-function mostrarInstrucoes(so, resultado, servidor) {
+function mostrarInstrucoes(so, resultado, servidor, porta, alvo) {
   const comando = so === "windows"
     ? `powershell -ExecutionPolicy Bypass -File .\\${resultado.nomeArquivo}`
     : `sudo bash ${resultado.nomeArquivo}`;
@@ -31,9 +32,12 @@ function mostrarInstrucoes(so, resultado, servidor) {
     el("p", { text: "Community deste host (guarde com segurança, o arquivo baixado também a contém):" }),
     bloco(resultado.community),
     el("button", {
-      class: ["btn", "btn-primary"], text: "Ir para a descoberta com esta community", attrs: { type: "button" },
+      class: ["btn", "btn-primary"], text: "Ir para a descoberta com estes dados", attrs: { type: "button" },
       on: { click: () => {
-        try { sessionStorage.setItem(CHAVE_COMMUNITY, resultado.community); } catch (_) { /* ignora */ }
+        try {
+          sessionStorage.setItem(CHAVE_COMMUNITY, resultado.community);
+          sessionStorage.setItem(CHAVE_CONFIG, JSON.stringify({ porta, cidr: alvo }));
+        } catch (_) { /* preenchimento manual continua disponível */ }
         window.location.href = "descoberta.html";
       } },
     })
@@ -46,6 +50,8 @@ async function gerar(evento) {
   const servidor = refs.servidor.value.trim();
   const community = refs.community.value.trim();
   const porta = Number(refs.porta.value);
+  const alvo = refs.alvo.value.trim();
+  if (alvo && !/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(alvo)) return toast("Informe um IP ou uma sub-rede para a descoberta.", "error");
   if (!/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(servidor)) return toast("Informe o IPv4 do servidor WebVision.", "error");
   if (so === "windows" && servidor.includes("/")) return toast("Para Windows, informe o IP do servidor sem /32.", "error");
   if (community && !/^[A-Za-z0-9_.-]{1,64}$/.test(community)) return toast("Community inválida.", "error");
@@ -56,7 +62,7 @@ async function gerar(evento) {
     if (community) corpo.community = community;
     const resultado = await post("/agentes/script", corpo);
     baixar(resultado.nomeArquivo, resultado.conteudo);
-    mostrarInstrucoes(so, resultado, servidor);
+    mostrarInstrucoes(so, resultado, servidor, porta, alvo);
     toast("Script gerado.", "success");
   } catch (erro) {
     toast(`Falha ao gerar script: ${erro.message}`, "error");
@@ -69,6 +75,7 @@ ready(() => {
   Object.assign(refs, {
     so: document.getElementById("ag-so"), versao: document.getElementById("ag-versao"),
     porta: document.getElementById("ag-porta"), servidor: document.getElementById("ag-servidor"),
+    alvo: document.getElementById("ag-alvo"),
     community: document.getElementById("ag-community"), botao: document.getElementById("ag-gerar"),
     resultado: document.getElementById("ag-resultado"), instrucoes: document.getElementById("ag-instrucoes"),
   });
